@@ -403,6 +403,180 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Ayarlar'**
   String get settingsTooltip;
+
+  /// No description provided for @addBillTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura ekle'**
+  String get addBillTitle;
+
+  /// No description provided for @billTitleLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get billTitleLabel;
+
+  /// No description provided for @billTitleHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. Kasım elektrik'**
+  String get billTitleHint;
+
+  /// No description provided for @billCategoryLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tür'**
+  String get billCategoryLabel;
+
+  /// No description provided for @billAmountLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutar (₺)'**
+  String get billAmountLabel;
+
+  /// No description provided for @billAmountHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. 1250,50'**
+  String get billAmountHint;
+
+  /// No description provided for @billDueDateLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son ödeme tarihi'**
+  String get billDueDateLabel;
+
+  /// No description provided for @billSharedByLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimler paylaşıyor'**
+  String get billSharedByLabel;
+
+  /// No description provided for @amountInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir tutar gir'**
+  String get amountInvalid;
+
+  /// No description provided for @amountNotPositive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutar sıfırdan büyük olmalı'**
+  String get amountNotPositive;
+
+  /// No description provided for @noMemberSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir kişi seç'**
+  String get noMemberSelected;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get saveButton;
+
+  /// No description provided for @billUnpaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödenmedi'**
+  String get billUnpaid;
+
+  /// No description provided for @billPaidBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} ödedi'**
+  String billPaidBy(String name);
+
+  /// No description provided for @billOverdue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gecikti'**
+  String get billOverdue;
+
+  /// No description provided for @billDueOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son gün: {date}'**
+  String billDueOn(String date);
+
+  /// No description provided for @billDetailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura'**
+  String get billDetailTitle;
+
+  /// No description provided for @billSharesSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi başı paylar'**
+  String get billSharesSection;
+
+  /// No description provided for @shareStatusPayer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faturayı ödedi'**
+  String get shareStatusPayer;
+
+  /// No description provided for @shareStatusPaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Payını verdi'**
+  String get shareStatusPaid;
+
+  /// No description provided for @shareStatusOwes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Payını vermedi'**
+  String get shareStatusOwes;
+
+  /// No description provided for @shareStatusWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura henüz ödenmedi'**
+  String get shareStatusWaiting;
+
+  /// No description provided for @iPaidBillButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu faturayı ben ödedim'**
+  String get iPaidBillButton;
+
+  /// No description provided for @iPaidShareButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Payımı ödedim'**
+  String get iPaidShareButton;
+
+  /// No description provided for @deleteBillTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faturayı sil'**
+  String get deleteBillTooltip;
+
+  /// No description provided for @deleteBillTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura silinsin mi?'**
+  String get deleteBillTitle;
+
+  /// No description provided for @deleteBillMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura ve paylar kalıcı olarak silinir.'**
+  String get deleteBillMessage;
+
+  /// No description provided for @deleteButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get deleteButton;
+
+  /// No description provided for @memberYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} (sen)'**
+  String memberYou(String name);
 }
 
 class _AppLocalizationsDelegate
