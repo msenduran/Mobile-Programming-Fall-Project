@@ -121,5 +121,9 @@
         "example": "Ayşe"
       }
     }
-  }
+  },
+  "balanceYouOwe": "Borcun",
+  "balanceYouGet": "Alacağın",
+  "balancesAllDebts": "Evdeki tüm borçlar",
+  "balancesHowToSettle": "Borç, fatura detayında \"Payımı ödedim\" ile kapanır."
 }

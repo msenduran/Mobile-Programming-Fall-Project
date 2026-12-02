@@ -264,4 +264,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String memberYou(String name) {
     return '$name (you)';
   }
+
+  @override
+  String get balanceYouOwe => 'You owe';
+
+  @override
+  String get balanceYouGet => 'You will get';
+
+  @override
+  String get balancesAllDebts => 'All debts in the house';
+
+  @override
+  String get balancesHowToSettle =>
+      'A debt is settled with \"I paid my share\" on the bill.';
 }
