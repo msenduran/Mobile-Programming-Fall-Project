@@ -577,6 +577,30 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{name} (sen)'**
   String memberYou(String name);
+
+  /// No description provided for @balanceYouOwe.
+  ///
+  /// In tr, this message translates to:
+  /// **'Borcun'**
+  String get balanceYouOwe;
+
+  /// No description provided for @balanceYouGet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alacağın'**
+  String get balanceYouGet;
+
+  /// No description provided for @balancesAllDebts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evdeki tüm borçlar'**
+  String get balancesAllDebts;
+
+  /// No description provided for @balancesHowToSettle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Borç, fatura detayında \"Payımı ödedim\" ile kapanır.'**
+  String get balancesHowToSettle;
 }
 
 class _AppLocalizationsDelegate

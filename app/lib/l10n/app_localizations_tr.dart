@@ -263,4 +263,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String memberYou(String name) {
     return '$name (sen)';
   }
+
+  @override
+  String get balanceYouOwe => 'Borcun';
+
+  @override
+  String get balanceYouGet => 'Alacağın';
+
+  @override
+  String get balancesAllDebts => 'Evdeki tüm borçlar';
+
+  @override
+  String get balancesHowToSettle =>
+      'Borç, fatura detayında \"Payımı ödedim\" ile kapanır.';
 }

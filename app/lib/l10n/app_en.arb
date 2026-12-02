@@ -79,5 +79,9 @@
   "deleteBillTitle": "Delete this bill?",
   "deleteBillMessage": "The bill and its shares are deleted for good.",
   "deleteButton": "Delete",
-  "memberYou": "{name} (you)"
+  "memberYou": "{name} (you)",
+  "balanceYouOwe": "You owe",
+  "balanceYouGet": "You will get",
+  "balancesAllDebts": "All debts in the house",
+  "balancesHowToSettle": "A debt is settled with \"I paid my share\" on the bill."
 }
