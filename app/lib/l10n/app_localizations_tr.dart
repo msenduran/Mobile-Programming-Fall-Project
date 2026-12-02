@@ -138,35 +138,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMembersSection => 'Ev arkadaşları';
 
   @override
-  String get switchMemberHint =>
-      'Uygulamayı kimin kullandığını seç. Prototipte tüm ev arkadaşları aynı telefonu kullanıyor.';
-
-  @override
-  String get addMemberButton => 'Ev arkadaşı ekle';
-
-  @override
-  String get addButton => 'Ekle';
-
-  @override
   String get cancelButton => 'Vazgeç';
-
-  @override
-  String get leaveHouseButton => 'Bu telefonda evden çık';
-
-  @override
-  String get leaveHouseMessage =>
-      'Ev ve faturaları silinmez. Davet koduyla tekrar katılabilirsin.';
-
-  @override
-  String get leaveButton => 'Çık';
 
   @override
   String currentMemberLabel(String name) {
     return 'Sen: $name';
   }
-
-  @override
-  String get memberNameLabel => 'Ev arkadaşının adı';
 
   @override
   String get settingsTooltip => 'Ayarlar';
@@ -276,4 +253,54 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get balancesHowToSettle =>
       'Borç, fatura detayında \"Payımı ödedim\" ile kapanır.';
+
+  @override
+  String get signInTitle => 'Giriş yap';
+
+  @override
+  String get registerTitle => 'Hesap oluştur';
+
+  @override
+  String get emailLabel => 'E-posta';
+
+  @override
+  String get passwordLabel => 'Şifre';
+
+  @override
+  String get signInButton => 'Giriş yap';
+
+  @override
+  String get registerButton => 'Kayıt ol';
+
+  @override
+  String get switchToRegister => 'Hesabın yok mu? Kayıt ol';
+
+  @override
+  String get switchToSignIn => 'Zaten hesabın var mı? Giriş yap';
+
+  @override
+  String get authInvalidEmail => 'Geçerli bir e-posta adresi gir';
+
+  @override
+  String get authWrongCredentials => 'E-posta veya şifre yanlış';
+
+  @override
+  String get authEmailInUse => 'Bu e-posta ile zaten bir hesap var';
+
+  @override
+  String get authWeakPassword => 'Şifre en az 6 karakter olmalı';
+
+  @override
+  String get offlineError => 'Bunun için internet bağlantısı gerekli';
+
+  @override
+  String get signOutButton => 'Çıkış yap';
+
+  @override
+  String get signOutMessage =>
+      'Bu telefondaki kopya silinir. Ev ve faturalar hesabında kalır, tekrar giriş yapınca geri gelir.';
+
+  @override
+  String get membersHint =>
+      'Ev arkadaşların bu davet koduyla kendi telefonlarından katılır.';
 }

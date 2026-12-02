@@ -1,32 +1,46 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
+import '../../data/repositories/auth/auth_repository.dart';
 import '../../data/repositories/house/house_repository.dart';
 import '../../data/services/preferences_service.dart';
 import '../../domain/models/house.dart';
 import '../../domain/models/member.dart';
 
-/// The house and member this phone is using right now.
+/// Who is signed in, and the house and member they are using.
 ///
-/// Every screen needs to know the current house and member, so this is app
-/// state ("ephemeral vs app state" in the course) and is provided once for the
-/// whole app in `config/dependencies.dart`.
+/// Every screen needs this, so it is app state ("ephemeral vs app state" in
+/// the course) and is provided once for the whole app in
+/// `config/dependencies.dart`.
 ///
-/// The ids are remembered with [PreferencesService], so the app opens in the
-/// same house after a restart. In phase 1 all housemates share one phone and
-/// [switchMember] is used to act as another member.
+/// The current member is always the member of the house that belongs to the
+/// signed in user. The house id is remembered with [PreferencesService], so
+/// the app opens the house at once, even without internet.
 class SessionViewModel extends ChangeNotifier {
-  SessionViewModel(this._houseRepository, this._preferences);
+  SessionViewModel(this._auth, this._houseRepository, this._preferences) {
+    _authSubscription = _auth.userIdChanges.listen(_onUserChanged);
+    _changesSubscription = _houseRepository.changes.listen(
+      (_) => _reloadMembers(),
+    );
+  }
 
+  final AuthRepository _auth;
   final HouseRepository _houseRepository;
   final PreferencesService _preferences;
+  late final StreamSubscription<String?> _authSubscription;
+  late final StreamSubscription<void> _changesSubscription;
 
   bool _isLoading = true;
+  String? _userId;
   House? _house;
   List<Member> _members = [];
-  Member? _currentMember;
 
-  /// True until [load] has finished reading the saved ids.
+  /// True until we know whether someone is signed in and which house they
+  /// are in.
   bool get isLoading => _isLoading;
+
+  bool get isSignedIn => _userId != null;
 
   /// The current house, or null if the user hasn't created or joined one.
   House? get house => _house;
@@ -34,10 +48,11 @@ class SessionViewModel extends ChangeNotifier {
   /// Members of the current house, oldest first.
   List<Member> get members => _members;
 
-  /// The member who is using the app right now.
-  Member? get currentMember => _currentMember;
+  /// The member who is using the app: the one linked to the signed in user.
+  Member? get currentMember =>
+      _members.where((m) => m.userId == _userId).firstOrNull;
 
-  bool get hasHouse => _house != null && _currentMember != null;
+  bool get hasHouse => _house != null && currentMember != null;
 
   /// The name of the member with [memberId], or `?` if they are not in the
   /// house (should not happen, but a screen must never crash on it).
@@ -48,90 +63,87 @@ class SessionViewModel extends ChangeNotifier {
     return '?';
   }
 
-  /// Reads the saved house and member. Called once when the app starts.
-  ///
-  /// If the saved house or member no longer exists, the saved ids are cleared
-  /// and the user starts again from the house screen.
-  Future<void> load() async {
-    final houseId = await _preferences.getCurrentHouseId();
-    final memberId = await _preferences.getCurrentMemberId();
-    if (houseId != null && memberId != null) {
-      await _open(houseId, memberId);
-      if (!hasHouse) {
-        await _clearSaved();
-        _house = null;
-        _members = [];
-      }
-    }
-    _isLoading = false;
-    notifyListeners();
-  }
+  /// Throws [AuthException] if the e-mail or password is wrong. On success
+  /// the auth stream calls [_onUserChanged], which opens the user's house.
+  Future<void> signIn(String email, String password) =>
+      _auth.signIn(email, password);
+
+  /// Makes a new account. Throws [AuthException].
+  Future<void> register(String email, String password) =>
+      _auth.register(email, password);
+
+  Future<void> signOut() => _auth.signOut();
 
   /// Creates a house with [memberName] as its first member and opens it.
   Future<House> createHouse(String houseName, String memberName) async {
-    final (house, member) = await _houseRepository.createHouse(
+    final (house, _) = await _houseRepository.createHouse(
       houseName,
       memberName,
     );
-    await _save(house.id, member.id);
+    await _open(house.id);
     return house;
   }
 
   /// Joins the house with [inviteCode] as a new member and opens it.
   ///
-  /// Throws [InviteCodeNotFoundException] if the code is wrong.
+  /// Throws [InviteCodeNotFoundException] if the code is wrong and
+  /// [OfflineException] without internet.
   Future<void> joinHouse(String inviteCode, String memberName) async {
     final member = await _houseRepository.joinHouse(inviteCode, memberName);
-    await _save(member.houseId, member.id);
+    await _open(member.houseId);
   }
 
-  /// Adds another member to the current house without switching to them.
-  ///
-  /// In phase 1 this is how housemates are added on the same phone. It uses
-  /// the invite code, just like a housemate joining from their own phone.
-  Future<void> addMember(String memberName) async {
+  Future<void> _onUserChanged(String? userId) async {
+    _userId = userId;
+    _isLoading = true;
+    notifyListeners();
+
+    if (userId == null) {
+      await _houseRepository.stopSync();
+      await _preferences.clearCurrentHouseId();
+      _house = null;
+      _members = [];
+    } else {
+      // The saved id opens the house at once; on a new phone we ask
+      // Firestore which house this user is in.
+      final houseId =
+          await _preferences.getCurrentHouseId() ??
+          await _houseRepository.houseIdOfUser(userId);
+      if (houseId != null) await _open(houseId);
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// Loads the house into the fields, saves its id and starts the sync.
+  Future<void> _open(String houseId) async {
+    _house = await _houseRepository.getHouse(houseId);
+    _members = _house == null ? [] : await _houseRepository.getMembers(houseId);
+    if (!hasHouse) {
+      // Saved id of a house this user is not (or no longer) in.
+      _house = null;
+      await _preferences.clearCurrentHouseId();
+    } else {
+      await _preferences.setCurrentHouseId(houseId);
+      _houseRepository.startSync(houseId);
+    }
+    notifyListeners();
+  }
+
+  /// A housemate joined on their phone, or a name changed.
+  Future<void> _reloadMembers() async {
     final house = _house;
     if (house == null) return;
-    await _houseRepository.joinHouse(house.inviteCode, memberName);
+    _house = await _houseRepository.getHouse(house.id) ?? house;
     _members = await _houseRepository.getMembers(house.id);
     notifyListeners();
   }
 
-  /// Makes [memberId] the current member (phase 1 demo).
-  Future<void> switchMember(String memberId) async {
-    final member = _members.where((m) => m.id == memberId).firstOrNull;
-    if (member == null) return;
-    await _preferences.setCurrentMemberId(member.id);
-    _currentMember = member;
-    notifyListeners();
-  }
-
-  /// Forgets the current house on this phone. The house stays in the
-  /// database and can be joined again with its invite code.
-  Future<void> leaveHouse() async {
-    await _clearSaved();
-    _house = null;
-    _members = [];
-    _currentMember = null;
-    notifyListeners();
-  }
-
-  Future<void> _save(String houseId, String memberId) async {
-    await _preferences.setCurrentHouseId(houseId);
-    await _preferences.setCurrentMemberId(memberId);
-    await _open(houseId, memberId);
-    notifyListeners();
-  }
-
-  /// Loads the house and its members into the fields.
-  Future<void> _open(String houseId, String memberId) async {
-    _house = await _houseRepository.getHouse(houseId);
-    _members = _house == null ? [] : await _houseRepository.getMembers(houseId);
-    _currentMember = _members.where((m) => m.id == memberId).firstOrNull;
-  }
-
-  Future<void> _clearSaved() async {
-    await _preferences.clearCurrentHouseId();
-    await _preferences.clearCurrentMemberId();
+  @override
+  void dispose() {
+    _authSubscription.cancel();
+    _changesSubscription.cancel();
+    super.dispose();
   }
 }

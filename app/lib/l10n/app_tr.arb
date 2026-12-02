@@ -50,13 +50,7 @@
   "settingsTitle": "Ayarlar",
   "settingsHouseSection": "Ev",
   "settingsMembersSection": "Ev arkadaşları",
-  "switchMemberHint": "Uygulamayı kimin kullandığını seç. Prototipte tüm ev arkadaşları aynı telefonu kullanıyor.",
-  "addMemberButton": "Ev arkadaşı ekle",
-  "addButton": "Ekle",
   "cancelButton": "Vazgeç",
-  "leaveHouseButton": "Bu telefonda evden çık",
-  "leaveHouseMessage": "Ev ve faturaları silinmez. Davet koduyla tekrar katılabilirsin.",
-  "leaveButton": "Çık",
   "currentMemberLabel": "Sen: {name}",
   "@currentMemberLabel": {
     "description": "Shown under the house name on the home screen",
@@ -67,7 +61,6 @@
       }
     }
   },
-  "memberNameLabel": "Ev arkadaşının adı",
   "settingsTooltip": "Ayarlar",
   "addBillTitle": "Fatura ekle",
   "billTitleLabel": "Başlık",
@@ -125,5 +118,21 @@
   "balanceYouOwe": "Borcun",
   "balanceYouGet": "Alacağın",
   "balancesAllDebts": "Evdeki tüm borçlar",
-  "balancesHowToSettle": "Borç, fatura detayında \"Payımı ödedim\" ile kapanır."
+  "balancesHowToSettle": "Borç, fatura detayında \"Payımı ödedim\" ile kapanır.",
+  "signInTitle": "Giriş yap",
+  "registerTitle": "Hesap oluştur",
+  "emailLabel": "E-posta",
+  "passwordLabel": "Şifre",
+  "signInButton": "Giriş yap",
+  "registerButton": "Kayıt ol",
+  "switchToRegister": "Hesabın yok mu? Kayıt ol",
+  "switchToSignIn": "Zaten hesabın var mı? Giriş yap",
+  "authInvalidEmail": "Geçerli bir e-posta adresi gir",
+  "authWrongCredentials": "E-posta veya şifre yanlış",
+  "authEmailInUse": "Bu e-posta ile zaten bir hesap var",
+  "authWeakPassword": "Şifre en az 6 karakter olmalı",
+  "offlineError": "Bunun için internet bağlantısı gerekli",
+  "signOutButton": "Çıkış yap",
+  "signOutMessage": "Bu telefondaki kopya silinir. Ev ve faturalar hesabında kalır, tekrar giriş yapınca geri gelir.",
+  "membersHint": "Ev arkadaşların bu davet koduyla kendi telefonlarından katılır."
 }

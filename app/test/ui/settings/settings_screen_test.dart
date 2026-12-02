@@ -1,70 +1,40 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../test_app.dart';
 
 void main() {
-  testWidgets('switching the member changes the name on the home screen', (
-    tester,
-  ) async {
-    await pumpTestApp(
-      tester,
-      setUp: (session) async {
-        await session.createHouse('Avcılar Evi', 'Ayşe');
-        await session.addMember('Mehmet');
-      },
-    );
-    expect(find.text('Sen: Ayşe'), findsOneWidget);
-
+  testWidgets('shows the invite code and the housemates', (tester) async {
+    await pumpTestApp(tester, setUp: ayseAndMehmet);
     await tester.tap(find.byTooltip('Ayarlar'));
     await tester.pumpAndSettle();
+
     expect(find.text('K7Q2XM'), findsOneWidget);
-
-    await tester.tap(find.text('Mehmet'));
-    await tester.pumpAndSettle();
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Sen: Mehmet'), findsOneWidget);
+    expect(find.text('Ayşe (sen)'), findsOneWidget);
+    expect(find.text('Mehmet'), findsOneWidget);
   });
 
-  testWidgets('adding a housemate lists them', (tester) async {
-    await pumpTestApp(
-      tester,
-      setUp: (session) => session.createHouse('Avcılar Evi', 'Ayşe'),
-    );
+  testWidgets('a housemate who joins on their phone appears', (tester) async {
+    final world = await pumpTestApp(tester, setUp: ayseAndMehmet);
     await tester.tap(find.byTooltip('Ayarlar'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Ev arkadaşı ekle'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Samet');
-    await tester.tap(find.widgetWithText(FilledButton, 'Ekle'));
-    await tester.pumpAndSettle();
-
+    world.houses.addMember(world.session.house!.id, 'Samet', 'samet');
+    await world.settle(tester);
     expect(find.text('Samet'), findsOneWidget);
   });
 
-  testWidgets('leaving the house goes back to the welcome screen', (
-    tester,
-  ) async {
-    await pumpTestApp(
-      tester,
-      setUp: (session) => session.createHouse('Avcılar Evi', 'Ayşe'),
-    );
+  testWidgets('signing out goes back to the sign in screen', (tester) async {
+    final world = await pumpTestApp(tester, setUp: ayseAndMehmet);
     await tester.tap(find.byTooltip('Ayarlar'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Bu telefonda evden çık'),
-      100,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Bu telefonda evden çık'));
+    await tester.tap(find.text('Çıkış yap'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Çık'));
-    await tester.pumpAndSettle();
+    // The dialog's button.
+    await tester.tap(find.text('Çıkış yap').last);
+    await world.settle(tester);
 
-    expect(find.text("Öğrenci Evim'e hoş geldin"), findsOneWidget);
+    expect(world.session.isSignedIn, isFalse);
+    expect(find.text('Hesabın yok mu? Kayıt ol'), findsOneWidget);
   });
 }

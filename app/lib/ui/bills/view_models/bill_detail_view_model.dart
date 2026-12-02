@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/bill/bill_repository.dart';
@@ -6,9 +8,13 @@ import '../../../domain/models/bill_share.dart';
 
 /// State of the bill detail screen: one bill and its shares.
 class BillDetailViewModel extends ChangeNotifier {
-  BillDetailViewModel(this._repository, this._bill);
+  BillDetailViewModel(this._repository, this._bill) {
+    // A housemate paid their share while this screen is open.
+    _changes = _repository.changes.listen((_) => load());
+  }
 
   final BillRepository _repository;
+  late final StreamSubscription<void> _changes;
   Bill _bill;
   List<BillShare> _shares = [];
   bool _isLoading = true;
@@ -58,4 +64,19 @@ class BillDetailViewModel extends ChangeNotifier {
   }
 
   Future<void> delete() => _repository.deleteBill(_bill.id);
+
+  bool _disposed = false;
+
+  /// A load can still finish after the screen was closed; don't notify then.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _changes.cancel();
+    super.dispose();
+  }
 }

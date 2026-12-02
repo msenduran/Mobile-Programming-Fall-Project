@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/bill/bill_repository.dart';
@@ -7,11 +9,15 @@ import '../../../domain/models/bill.dart';
 class BillsViewModel extends ChangeNotifier {
   /// [clock] is only given in tests, to decide which bills are overdue.
   BillsViewModel(this._repository, this.houseId, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now {
+    // A housemate added or paid a bill on their phone.
+    _changes = _repository.changes.listen((_) => load());
+  }
 
   final BillRepository _repository;
   final String houseId;
   final DateTime Function() _clock;
+  late final StreamSubscription<void> _changes;
 
   bool _isLoading = true;
   List<Bill> _bills = [];
@@ -30,6 +36,21 @@ class BillsViewModel extends ChangeNotifier {
 
   /// True if nobody has paid [bill] and its due day is already over.
   bool isOverdue(Bill bill) => isBillOverdue(bill, _clock());
+
+  bool _disposed = false;
+
+  /// A load can still finish after the screen was closed; don't notify then.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _changes.cancel();
+    super.dispose();
+  }
 }
 
 /// True if nobody has paid [bill] and its due day is before the day of [now].

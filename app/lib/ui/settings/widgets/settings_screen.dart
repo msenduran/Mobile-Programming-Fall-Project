@@ -3,13 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../core/session_view_model.dart';
-import '../../core/validators.dart';
 import '../../house/widgets/invite_code_card.dart';
 
-/// House info and the member switch used in the phase 1 demo.
+/// The house, its invite code and members, and signing out.
 ///
-/// All housemates share one phone in phase 1, so tapping a member here makes
-/// the app act as that member. In phase 2 each member uses their own phone.
+/// Each member uses their own phone, so housemates are not added here: they
+/// join from their phone with the invite code shown on this screen.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -20,8 +19,8 @@ class SettingsScreen extends StatelessWidget {
     final session = context.watch<SessionViewModel>();
     final house = session.house;
 
-    // Right after "leave house" there is no house any more; the first route
-    // is already showing the welcome screen behind this one.
+    // Right after signing out there is no house any more; the first route is
+    // already showing the sign in screen behind this one.
     if (house == null) return const Scaffold();
 
     return Scaffold(
@@ -43,58 +42,40 @@ class SettingsScreen extends StatelessWidget {
           _SectionTitle(l10n.settingsMembersSection),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              l10n.switchMemberHint,
-              style: theme.textTheme.bodySmall,
-            ),
+            child: Text(l10n.membersHint, style: theme.textTheme.bodySmall),
           ),
           for (final member in session.members)
             ListTile(
               leading: CircleAvatar(
                 child: Text(member.name.characters.first.toUpperCase()),
               ),
-              title: Text(member.name),
-              trailing: member.id == session.currentMember?.id
-                  ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
-                  : null,
-              selected: member.id == session.currentMember?.id,
-              onTap: () => session.switchMember(member.id),
+              title: Text(
+                member.id == session.currentMember?.id
+                    ? l10n.memberYou(member.name)
+                    : member.name,
+              ),
             ),
-          ListTile(
-            leading: const Icon(Icons.person_add),
-            title: Text(l10n.addMemberButton),
-            onTap: () => _addMember(context),
-          ),
           const Divider(height: 32),
           ListTile(
             leading: Icon(Icons.logout, color: theme.colorScheme.error),
             title: Text(
-              l10n.leaveHouseButton,
+              l10n.signOutButton,
               style: TextStyle(color: theme.colorScheme.error),
             ),
-            onTap: () => _leaveHouse(context),
+            onTap: () => _signOut(context),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _addMember(BuildContext context) async {
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => const _AddMemberDialog(),
-    );
-    if (name == null || !context.mounted) return;
-    await context.read<SessionViewModel>().addMember(name);
-  }
-
-  Future<void> _leaveHouse(BuildContext context) async {
+  Future<void> _signOut(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.leaveHouseButton),
-        content: Text(l10n.leaveHouseMessage),
+        title: Text(l10n.signOutButton),
+        content: Text(l10n.signOutMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -102,7 +83,7 @@ class SettingsScreen extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.leaveButton),
+            child: Text(l10n.signOutButton),
           ),
         ],
       ),
@@ -110,7 +91,7 @@ class SettingsScreen extends StatelessWidget {
     if (confirmed != true || !context.mounted) return;
     final session = context.read<SessionViewModel>();
     Navigator.popUntil(context, (route) => route.isFirst);
-    await session.leaveHouse();
+    await session.signOut();
   }
 }
 
@@ -130,57 +111,6 @@ class _SectionTitle extends StatelessWidget {
           color: theme.colorScheme.primary,
         ),
       ),
-    );
-  }
-}
-
-/// Asks for a housemate's name. Returns the name, or null on cancel.
-class _AddMemberDialog extends StatefulWidget {
-  const _AddMemberDialog();
-
-  @override
-  State<_AddMemberDialog> createState() => _AddMemberDialogState();
-}
-
-class _AddMemberDialogState extends State<_AddMemberDialog> {
-  final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (_formKey.currentState!.validate()) {
-      Navigator.pop(context, _name.text);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
-    return AlertDialog(
-      title: Text(l10n.addMemberButton),
-      content: Form(
-        key: _formKey,
-        child: TextFormField(
-          controller: _name,
-          autofocus: true,
-          decoration: InputDecoration(labelText: l10n.memberNameLabel),
-          onFieldSubmitted: (_) => _submit(),
-          validator: (value) => requiredField(value, l10n),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancelButton),
-        ),
-        FilledButton(onPressed: _submit, child: Text(l10n.addButton)),
-      ],
     );
   }
 }

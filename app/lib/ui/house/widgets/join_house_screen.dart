@@ -49,11 +49,14 @@ class _JoinHouseScreenState extends State<JoinHouseScreen> {
         _saving = false;
         _codeError = l10n.inviteCodeNotFound;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
+      final message = e is OfflineException
+          ? l10n.offlineError
+          : l10n.genericError;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.genericError)));
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

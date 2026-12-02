@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "238207677377",
+    "project_id": "ogrenci-evim-10be6",
+    "storage_bucket": "ogrenci-evim-10be6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:238207677377:android:95cfef7e31bdadf4ed3540",
+        "android_client_info": {
+          "package_name": "com.ogrencievim.ogrenci_evim"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC_HZXskkEL68HAxiBy9op3RZ5AAdX-lvw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

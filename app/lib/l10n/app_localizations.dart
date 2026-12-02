@@ -344,59 +344,17 @@ abstract class AppLocalizations {
   /// **'Ev arkadaşları'**
   String get settingsMembersSection;
 
-  /// No description provided for @switchMemberHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Uygulamayı kimin kullandığını seç. Prototipte tüm ev arkadaşları aynı telefonu kullanıyor.'**
-  String get switchMemberHint;
-
-  /// No description provided for @addMemberButton.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ev arkadaşı ekle'**
-  String get addMemberButton;
-
-  /// No description provided for @addButton.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ekle'**
-  String get addButton;
-
   /// No description provided for @cancelButton.
   ///
   /// In tr, this message translates to:
   /// **'Vazgeç'**
   String get cancelButton;
 
-  /// No description provided for @leaveHouseButton.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu telefonda evden çık'**
-  String get leaveHouseButton;
-
-  /// No description provided for @leaveHouseMessage.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ev ve faturaları silinmez. Davet koduyla tekrar katılabilirsin.'**
-  String get leaveHouseMessage;
-
-  /// No description provided for @leaveButton.
-  ///
-  /// In tr, this message translates to:
-  /// **'Çık'**
-  String get leaveButton;
-
   /// Shown under the house name on the home screen
   ///
   /// In tr, this message translates to:
   /// **'Sen: {name}'**
   String currentMemberLabel(String name);
-
-  /// No description provided for @memberNameLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Ev arkadaşının adı'**
-  String get memberNameLabel;
 
   /// No description provided for @settingsTooltip.
   ///
@@ -601,6 +559,102 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Borç, fatura detayında \"Payımı ödedim\" ile kapanır.'**
   String get balancesHowToSettle;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get signInTitle;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap oluştur'**
+  String get registerTitle;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre'**
+  String get passwordLabel;
+
+  /// No description provided for @signInButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get signInButton;
+
+  /// No description provided for @registerButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt ol'**
+  String get registerButton;
+
+  /// No description provided for @switchToRegister.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın yok mu? Kayıt ol'**
+  String get switchToRegister;
+
+  /// No description provided for @switchToSignIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaten hesabın var mı? Giriş yap'**
+  String get switchToSignIn;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta adresi gir'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authWrongCredentials.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta veya şifre yanlış'**
+  String get authWrongCredentials;
+
+  /// No description provided for @authEmailInUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu e-posta ile zaten bir hesap var'**
+  String get authEmailInUse;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre en az 6 karakter olmalı'**
+  String get authWeakPassword;
+
+  /// No description provided for @offlineError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunun için internet bağlantısı gerekli'**
+  String get offlineError;
+
+  /// No description provided for @signOutButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get signOutButton;
+
+  /// No description provided for @signOutMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefondaki kopya silinir. Ev ve faturalar hesabında kalır, tekrar giriş yapınca geri gelir.'**
+  String get signOutMessage;
+
+  /// No description provided for @membersHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşların bu davet koduyla kendi telefonlarından katılır.'**
+  String get membersHint;
 }
 
 class _AppLocalizationsDelegate
