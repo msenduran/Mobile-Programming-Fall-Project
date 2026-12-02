@@ -27,5 +27,46 @@
   "categoryWater": "Su",
   "categoryGas": "Doğalgaz",
   "categoryInternet": "İnternet",
-  "categoryOther": "Diğer"
+  "categoryOther": "Diğer",
+  "welcomeTitle": "Öğrenci Evim'e hoş geldin",
+  "welcomeMessage": "Kirayı ve faturaları ev arkadaşlarınla birlikte takip et. Başlamak için yeni bir ev oluştur ya da bir eve davet koduyla katıl.",
+  "createHouseButton": "Ev oluştur",
+  "joinHouseButton": "Davet koduyla katıl",
+  "createHouseTitle": "Ev oluştur",
+  "joinHouseTitle": "Eve katıl",
+  "houseNameLabel": "Evin adı",
+  "houseNameHint": "ör. Avcılar Evi",
+  "yourNameLabel": "Adın",
+  "inviteCodeLabel": "Davet kodu",
+  "inviteCodeHint": "ör. K7Q2XM",
+  "fieldRequired": "Bu alan boş bırakılamaz",
+  "inviteCodeNotFound": "Bu koda sahip bir ev bulunamadı",
+  "genericError": "Bir şeyler ters gitti, tekrar dene.",
+  "houseCreatedTitle": "Ev oluşturuldu",
+  "houseCreatedMessage": "Ev arkadaşların bu kodla eve katılabilir:",
+  "continueButton": "Devam",
+  "copyInviteCode": "Kodu kopyala",
+  "inviteCodeCopied": "Davet kodu kopyalandı",
+  "settingsTitle": "Ayarlar",
+  "settingsHouseSection": "Ev",
+  "settingsMembersSection": "Ev arkadaşları",
+  "switchMemberHint": "Uygulamayı kimin kullandığını seç. Prototipte tüm ev arkadaşları aynı telefonu kullanıyor.",
+  "addMemberButton": "Ev arkadaşı ekle",
+  "addButton": "Ekle",
+  "cancelButton": "Vazgeç",
+  "leaveHouseButton": "Bu telefonda evden çık",
+  "leaveHouseMessage": "Ev ve faturaları silinmez. Davet koduyla tekrar katılabilirsin.",
+  "leaveButton": "Çık",
+  "currentMemberLabel": "Sen: {name}",
+  "@currentMemberLabel": {
+    "description": "Shown under the house name on the home screen",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ayşe"
+      }
+    }
+  },
+  "memberNameLabel": "Ev arkadaşının adı",
+  "settingsTooltip": "Ayarlar"
 }

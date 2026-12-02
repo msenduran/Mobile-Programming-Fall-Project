@@ -211,6 +211,198 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Diğer'**
   String get categoryOther;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci Evim\'e hoş geldin'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kirayı ve faturaları ev arkadaşlarınla birlikte takip et. Başlamak için yeni bir ev oluştur ya da bir eve davet koduyla katıl.'**
+  String get welcomeMessage;
+
+  /// No description provided for @createHouseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev oluştur'**
+  String get createHouseButton;
+
+  /// No description provided for @joinHouseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet koduyla katıl'**
+  String get joinHouseButton;
+
+  /// No description provided for @createHouseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev oluştur'**
+  String get createHouseTitle;
+
+  /// No description provided for @joinHouseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eve katıl'**
+  String get joinHouseTitle;
+
+  /// No description provided for @houseNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evin adı'**
+  String get houseNameLabel;
+
+  /// No description provided for @houseNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. Avcılar Evi'**
+  String get houseNameHint;
+
+  /// No description provided for @yourNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adın'**
+  String get yourNameLabel;
+
+  /// No description provided for @inviteCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu'**
+  String get inviteCodeLabel;
+
+  /// No description provided for @inviteCodeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. K7Q2XM'**
+  String get inviteCodeHint;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu alan boş bırakılamaz'**
+  String get fieldRequired;
+
+  /// No description provided for @inviteCodeNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu koda sahip bir ev bulunamadı'**
+  String get inviteCodeNotFound;
+
+  /// No description provided for @genericError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti, tekrar dene.'**
+  String get genericError;
+
+  /// No description provided for @houseCreatedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev oluşturuldu'**
+  String get houseCreatedTitle;
+
+  /// No description provided for @houseCreatedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşların bu kodla eve katılabilir:'**
+  String get houseCreatedMessage;
+
+  /// No description provided for @continueButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam'**
+  String get continueButton;
+
+  /// No description provided for @copyInviteCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu kopyala'**
+  String get copyInviteCode;
+
+  /// No description provided for @inviteCodeCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu kopyalandı'**
+  String get inviteCodeCopied;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsHouseSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev'**
+  String get settingsHouseSection;
+
+  /// No description provided for @settingsMembersSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşları'**
+  String get settingsMembersSection;
+
+  /// No description provided for @switchMemberHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamayı kimin kullandığını seç. Prototipte tüm ev arkadaşları aynı telefonu kullanıyor.'**
+  String get switchMemberHint;
+
+  /// No description provided for @addMemberButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşı ekle'**
+  String get addMemberButton;
+
+  /// No description provided for @addButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get addButton;
+
+  /// No description provided for @cancelButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get cancelButton;
+
+  /// No description provided for @leaveHouseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonda evden çık'**
+  String get leaveHouseButton;
+
+  /// No description provided for @leaveHouseMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev ve faturaları silinmez. Davet koduyla tekrar katılabilirsin.'**
+  String get leaveHouseMessage;
+
+  /// No description provided for @leaveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çık'**
+  String get leaveButton;
+
+  /// Shown under the house name on the home screen
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen: {name}'**
+  String currentMemberLabel(String name);
+
+  /// No description provided for @memberNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşının adı'**
+  String get memberNameLabel;
+
+  /// No description provided for @settingsTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settingsTooltip;
 }
 
 class _AppLocalizationsDelegate
