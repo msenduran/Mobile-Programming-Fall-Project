@@ -68,5 +68,62 @@
     }
   },
   "memberNameLabel": "Ev arkadaşının adı",
-  "settingsTooltip": "Ayarlar"
+  "settingsTooltip": "Ayarlar",
+  "addBillTitle": "Fatura ekle",
+  "billTitleLabel": "Başlık",
+  "billTitleHint": "ör. Kasım elektrik",
+  "billCategoryLabel": "Tür",
+  "billAmountLabel": "Tutar (₺)",
+  "billAmountHint": "ör. 1250,50",
+  "billDueDateLabel": "Son ödeme tarihi",
+  "billSharedByLabel": "Kimler paylaşıyor",
+  "amountInvalid": "Geçerli bir tutar gir",
+  "amountNotPositive": "Tutar sıfırdan büyük olmalı",
+  "noMemberSelected": "En az bir kişi seç",
+  "saveButton": "Kaydet",
+  "billUnpaid": "Ödenmedi",
+  "billPaidBy": "{name} ödedi",
+  "@billPaidBy": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ayşe"
+      }
+    }
+  },
+  "billOverdue": "Gecikti",
+  "billDueOn": "Son gün: {date}",
+  "@billDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "28 Eki 2026"
+      }
+    }
+  },
+  "billDetailTitle": "Fatura",
+  "billSharesSection": "Kişi başı paylar",
+  "shareStatusPayer": "Faturayı ödedi",
+  "shareStatusPaid": "Payını verdi",
+  "shareStatusOwes": "Payını vermedi",
+  "shareStatusWaiting": "Fatura henüz ödenmedi",
+  "iPaidBillButton": "Bu faturayı ben ödedim",
+  "iPaidShareButton": "Payımı ödedim",
+  "deleteBillTooltip": "Faturayı sil",
+  "deleteBillTitle": "Fatura silinsin mi?",
+  "deleteBillMessage": "Fatura ve paylar kalıcı olarak silinir.",
+  "deleteButton": "Sil",
+  "memberYou": "{name} (sen)",
+  "@memberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ayşe"
+      }
+    }
+  },
+  "balanceYouOwe": "Borcun",
+  "balanceYouGet": "Alacağın",
+  "balancesAllDebts": "Evdeki tüm borçlar",
+  "balancesHowToSettle": "Borç, fatura detayında \"Payımı ödedim\" ile kapanır."
 }

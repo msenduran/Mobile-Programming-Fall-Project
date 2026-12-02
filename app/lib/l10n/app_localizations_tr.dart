@@ -170,4 +170,110 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsTooltip => 'Ayarlar';
+
+  @override
+  String get addBillTitle => 'Fatura ekle';
+
+  @override
+  String get billTitleLabel => 'Başlık';
+
+  @override
+  String get billTitleHint => 'ör. Kasım elektrik';
+
+  @override
+  String get billCategoryLabel => 'Tür';
+
+  @override
+  String get billAmountLabel => 'Tutar (₺)';
+
+  @override
+  String get billAmountHint => 'ör. 1250,50';
+
+  @override
+  String get billDueDateLabel => 'Son ödeme tarihi';
+
+  @override
+  String get billSharedByLabel => 'Kimler paylaşıyor';
+
+  @override
+  String get amountInvalid => 'Geçerli bir tutar gir';
+
+  @override
+  String get amountNotPositive => 'Tutar sıfırdan büyük olmalı';
+
+  @override
+  String get noMemberSelected => 'En az bir kişi seç';
+
+  @override
+  String get saveButton => 'Kaydet';
+
+  @override
+  String get billUnpaid => 'Ödenmedi';
+
+  @override
+  String billPaidBy(String name) {
+    return '$name ödedi';
+  }
+
+  @override
+  String get billOverdue => 'Gecikti';
+
+  @override
+  String billDueOn(String date) {
+    return 'Son gün: $date';
+  }
+
+  @override
+  String get billDetailTitle => 'Fatura';
+
+  @override
+  String get billSharesSection => 'Kişi başı paylar';
+
+  @override
+  String get shareStatusPayer => 'Faturayı ödedi';
+
+  @override
+  String get shareStatusPaid => 'Payını verdi';
+
+  @override
+  String get shareStatusOwes => 'Payını vermedi';
+
+  @override
+  String get shareStatusWaiting => 'Fatura henüz ödenmedi';
+
+  @override
+  String get iPaidBillButton => 'Bu faturayı ben ödedim';
+
+  @override
+  String get iPaidShareButton => 'Payımı ödedim';
+
+  @override
+  String get deleteBillTooltip => 'Faturayı sil';
+
+  @override
+  String get deleteBillTitle => 'Fatura silinsin mi?';
+
+  @override
+  String get deleteBillMessage => 'Fatura ve paylar kalıcı olarak silinir.';
+
+  @override
+  String get deleteButton => 'Sil';
+
+  @override
+  String memberYou(String name) {
+    return '$name (sen)';
+  }
+
+  @override
+  String get balanceYouOwe => 'Borcun';
+
+  @override
+  String get balanceYouGet => 'Alacağın';
+
+  @override
+  String get balancesAllDebts => 'Evdeki tüm borçlar';
+
+  @override
+  String get balancesHowToSettle =>
+      'Borç, fatura detayında \"Payımı ödedim\" ile kapanır.';
 }

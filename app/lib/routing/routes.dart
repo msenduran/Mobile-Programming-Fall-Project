@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/bills/widgets/add_bill_screen.dart';
+import '../ui/bills/widgets/bill_detail_screen.dart';
 import '../ui/home/widgets/root_screen.dart';
 import '../ui/house/widgets/create_house_screen.dart';
 import '../ui/house/widgets/join_house_screen.dart';
@@ -14,11 +16,17 @@ abstract final class Routes {
   static const createHouse = '/house/create';
   static const joinHouse = '/house/join';
   static const settings = '/settings';
+  static const addBill = '/bills/add';
+
+  /// Needs the `Bill` to show as the route argument.
+  static const billDetail = '/bills/detail';
 
   static final Map<String, WidgetBuilder> table = {
     home: (context) => const RootScreen(),
     createHouse: (context) => const CreateHouseScreen(),
     joinHouse: (context) => const JoinHouseScreen(),
     settings: (context) => const SettingsScreen(),
+    addBill: (context) => const AddBillScreen(),
+    billDetail: (context) => const BillDetailScreen(),
   };
 }

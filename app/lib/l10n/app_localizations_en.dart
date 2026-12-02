@@ -170,4 +170,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTooltip => 'Settings';
+
+  @override
+  String get addBillTitle => 'Add a bill';
+
+  @override
+  String get billTitleLabel => 'Title';
+
+  @override
+  String get billTitleHint => 'e.g. November electricity';
+
+  @override
+  String get billCategoryLabel => 'Category';
+
+  @override
+  String get billAmountLabel => 'Amount (₺)';
+
+  @override
+  String get billAmountHint => 'e.g. 1250.50';
+
+  @override
+  String get billDueDateLabel => 'Due date';
+
+  @override
+  String get billSharedByLabel => 'Shared by';
+
+  @override
+  String get amountInvalid => 'Enter a valid amount';
+
+  @override
+  String get amountNotPositive => 'The amount must be more than zero';
+
+  @override
+  String get noMemberSelected => 'Choose at least one person';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get billUnpaid => 'Not paid';
+
+  @override
+  String billPaidBy(String name) {
+    return 'Paid by $name';
+  }
+
+  @override
+  String get billOverdue => 'Overdue';
+
+  @override
+  String billDueOn(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String get billDetailTitle => 'Bill';
+
+  @override
+  String get billSharesSection => 'Shares';
+
+  @override
+  String get shareStatusPayer => 'Paid the bill';
+
+  @override
+  String get shareStatusPaid => 'Paid their share';
+
+  @override
+  String get shareStatusOwes => 'Hasn\'t paid their share';
+
+  @override
+  String get shareStatusWaiting => 'Bill not paid yet';
+
+  @override
+  String get iPaidBillButton => 'I paid this bill';
+
+  @override
+  String get iPaidShareButton => 'I paid my share';
+
+  @override
+  String get deleteBillTooltip => 'Delete bill';
+
+  @override
+  String get deleteBillTitle => 'Delete this bill?';
+
+  @override
+  String get deleteBillMessage =>
+      'The bill and its shares are deleted for good.';
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String memberYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get balanceYouOwe => 'You owe';
+
+  @override
+  String get balanceYouGet => 'You will get';
+
+  @override
+  String get balancesAllDebts => 'All debts in the house';
+
+  @override
+  String get balancesHowToSettle =>
+      'A debt is settled with \"I paid my share\" on the bill.';
 }
