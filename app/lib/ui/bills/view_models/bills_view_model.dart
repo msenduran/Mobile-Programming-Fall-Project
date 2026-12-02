@@ -1,0 +1,44 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../data/repositories/bill/bill_repository.dart';
+import '../../../domain/models/bill.dart';
+
+/// State of the Bills tab: the bills of the current house.
+class BillsViewModel extends ChangeNotifier {
+  /// [clock] is only given in tests, to decide which bills are overdue.
+  BillsViewModel(this._repository, this.houseId, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final BillRepository _repository;
+  final String houseId;
+  final DateTime Function() _clock;
+
+  bool _isLoading = true;
+  List<Bill> _bills = [];
+
+  bool get isLoading => _isLoading;
+
+  /// Bills of the house, the one due first at the top.
+  List<Bill> get bills => _bills;
+
+  /// Loads the bills again, e.g. after a bill was added or paid.
+  Future<void> load() async {
+    _bills = await _repository.getBills(houseId);
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// True if nobody has paid [bill] and its due day is already over.
+  bool isOverdue(Bill bill) => isBillOverdue(bill, _clock());
+}
+
+/// True if nobody has paid [bill] and its due day is before the day of [now].
+///
+/// Days are compared in local time: a bill due today is not overdue yet.
+bool isBillOverdue(Bill bill, DateTime now) {
+  if (bill.isPaid) return false;
+  final due = bill.dueDate.toLocal();
+  final localNow = now.toLocal();
+  final today = DateTime(localNow.year, localNow.month, localNow.day);
+  return DateTime(due.year, due.month, due.day).isBefore(today);
+}

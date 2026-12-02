@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ogrenci_evim/app.dart';
 import 'package:ogrenci_evim/config/dependencies.dart';
@@ -7,7 +8,10 @@ import 'package:ogrenci_evim/config/dependencies.dart';
 import 'data/services/fake_notification_service.dart';
 
 void main() {
-  testWidgets('App starts on the bills tab and switches tabs', (tester) async {
+  testWidgets('App starts on the welcome screen on a new phone', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       MultiProvider(
         providers: providers(FakeNotificationService()),
@@ -16,15 +20,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Öğrenci Evim'), findsOneWidget);
-    expect(find.text('Henüz fatura yok'), findsOneWidget);
-
-    await tester.tap(find.text('Borçlar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Borç yok'), findsOneWidget);
-
-    await tester.tap(find.text('Sohbet'));
-    await tester.pumpAndSettle();
-    expect(find.text('Ev sohbeti'), findsOneWidget);
+    expect(find.text("Öğrenci Evim'e hoş geldin"), findsOneWidget);
   });
 }

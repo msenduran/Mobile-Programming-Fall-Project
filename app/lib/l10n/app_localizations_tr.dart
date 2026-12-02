@@ -69,4 +69,211 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get categoryOther => 'Diğer';
+
+  @override
+  String get welcomeTitle => 'Öğrenci Evim\'e hoş geldin';
+
+  @override
+  String get welcomeMessage =>
+      'Kirayı ve faturaları ev arkadaşlarınla birlikte takip et. Başlamak için yeni bir ev oluştur ya da bir eve davet koduyla katıl.';
+
+  @override
+  String get createHouseButton => 'Ev oluştur';
+
+  @override
+  String get joinHouseButton => 'Davet koduyla katıl';
+
+  @override
+  String get createHouseTitle => 'Ev oluştur';
+
+  @override
+  String get joinHouseTitle => 'Eve katıl';
+
+  @override
+  String get houseNameLabel => 'Evin adı';
+
+  @override
+  String get houseNameHint => 'ör. Avcılar Evi';
+
+  @override
+  String get yourNameLabel => 'Adın';
+
+  @override
+  String get inviteCodeLabel => 'Davet kodu';
+
+  @override
+  String get inviteCodeHint => 'ör. K7Q2XM';
+
+  @override
+  String get fieldRequired => 'Bu alan boş bırakılamaz';
+
+  @override
+  String get inviteCodeNotFound => 'Bu koda sahip bir ev bulunamadı';
+
+  @override
+  String get genericError => 'Bir şeyler ters gitti, tekrar dene.';
+
+  @override
+  String get houseCreatedTitle => 'Ev oluşturuldu';
+
+  @override
+  String get houseCreatedMessage => 'Ev arkadaşların bu kodla eve katılabilir:';
+
+  @override
+  String get continueButton => 'Devam';
+
+  @override
+  String get copyInviteCode => 'Kodu kopyala';
+
+  @override
+  String get inviteCodeCopied => 'Davet kodu kopyalandı';
+
+  @override
+  String get settingsTitle => 'Ayarlar';
+
+  @override
+  String get settingsHouseSection => 'Ev';
+
+  @override
+  String get settingsMembersSection => 'Ev arkadaşları';
+
+  @override
+  String get switchMemberHint =>
+      'Uygulamayı kimin kullandığını seç. Prototipte tüm ev arkadaşları aynı telefonu kullanıyor.';
+
+  @override
+  String get addMemberButton => 'Ev arkadaşı ekle';
+
+  @override
+  String get addButton => 'Ekle';
+
+  @override
+  String get cancelButton => 'Vazgeç';
+
+  @override
+  String get leaveHouseButton => 'Bu telefonda evden çık';
+
+  @override
+  String get leaveHouseMessage =>
+      'Ev ve faturaları silinmez. Davet koduyla tekrar katılabilirsin.';
+
+  @override
+  String get leaveButton => 'Çık';
+
+  @override
+  String currentMemberLabel(String name) {
+    return 'Sen: $name';
+  }
+
+  @override
+  String get memberNameLabel => 'Ev arkadaşının adı';
+
+  @override
+  String get settingsTooltip => 'Ayarlar';
+
+  @override
+  String get addBillTitle => 'Fatura ekle';
+
+  @override
+  String get billTitleLabel => 'Başlık';
+
+  @override
+  String get billTitleHint => 'ör. Kasım elektrik';
+
+  @override
+  String get billCategoryLabel => 'Tür';
+
+  @override
+  String get billAmountLabel => 'Tutar (₺)';
+
+  @override
+  String get billAmountHint => 'ör. 1250,50';
+
+  @override
+  String get billDueDateLabel => 'Son ödeme tarihi';
+
+  @override
+  String get billSharedByLabel => 'Kimler paylaşıyor';
+
+  @override
+  String get amountInvalid => 'Geçerli bir tutar gir';
+
+  @override
+  String get amountNotPositive => 'Tutar sıfırdan büyük olmalı';
+
+  @override
+  String get noMemberSelected => 'En az bir kişi seç';
+
+  @override
+  String get saveButton => 'Kaydet';
+
+  @override
+  String get billUnpaid => 'Ödenmedi';
+
+  @override
+  String billPaidBy(String name) {
+    return '$name ödedi';
+  }
+
+  @override
+  String get billOverdue => 'Gecikti';
+
+  @override
+  String billDueOn(String date) {
+    return 'Son gün: $date';
+  }
+
+  @override
+  String get billDetailTitle => 'Fatura';
+
+  @override
+  String get billSharesSection => 'Kişi başı paylar';
+
+  @override
+  String get shareStatusPayer => 'Faturayı ödedi';
+
+  @override
+  String get shareStatusPaid => 'Payını verdi';
+
+  @override
+  String get shareStatusOwes => 'Payını vermedi';
+
+  @override
+  String get shareStatusWaiting => 'Fatura henüz ödenmedi';
+
+  @override
+  String get iPaidBillButton => 'Bu faturayı ben ödedim';
+
+  @override
+  String get iPaidShareButton => 'Payımı ödedim';
+
+  @override
+  String get deleteBillTooltip => 'Faturayı sil';
+
+  @override
+  String get deleteBillTitle => 'Fatura silinsin mi?';
+
+  @override
+  String get deleteBillMessage => 'Fatura ve paylar kalıcı olarak silinir.';
+
+  @override
+  String get deleteButton => 'Sil';
+
+  @override
+  String memberYou(String name) {
+    return '$name (sen)';
+  }
+
+  @override
+  String get balanceYouOwe => 'Borcun';
+
+  @override
+  String get balanceYouGet => 'Alacağın';
+
+  @override
+  String get balancesAllDebts => 'Evdeki tüm borçlar';
+
+  @override
+  String get balancesHowToSettle =>
+      'Borç, fatura detayında \"Payımı ödedim\" ile kapanır.';
 }

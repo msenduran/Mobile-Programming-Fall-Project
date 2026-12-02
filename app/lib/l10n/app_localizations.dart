@@ -211,6 +211,396 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Diğer'**
   String get categoryOther;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci Evim\'e hoş geldin'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kirayı ve faturaları ev arkadaşlarınla birlikte takip et. Başlamak için yeni bir ev oluştur ya da bir eve davet koduyla katıl.'**
+  String get welcomeMessage;
+
+  /// No description provided for @createHouseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev oluştur'**
+  String get createHouseButton;
+
+  /// No description provided for @joinHouseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet koduyla katıl'**
+  String get joinHouseButton;
+
+  /// No description provided for @createHouseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev oluştur'**
+  String get createHouseTitle;
+
+  /// No description provided for @joinHouseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eve katıl'**
+  String get joinHouseTitle;
+
+  /// No description provided for @houseNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evin adı'**
+  String get houseNameLabel;
+
+  /// No description provided for @houseNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. Avcılar Evi'**
+  String get houseNameHint;
+
+  /// No description provided for @yourNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adın'**
+  String get yourNameLabel;
+
+  /// No description provided for @inviteCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu'**
+  String get inviteCodeLabel;
+
+  /// No description provided for @inviteCodeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. K7Q2XM'**
+  String get inviteCodeHint;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu alan boş bırakılamaz'**
+  String get fieldRequired;
+
+  /// No description provided for @inviteCodeNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu koda sahip bir ev bulunamadı'**
+  String get inviteCodeNotFound;
+
+  /// No description provided for @genericError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti, tekrar dene.'**
+  String get genericError;
+
+  /// No description provided for @houseCreatedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev oluşturuldu'**
+  String get houseCreatedTitle;
+
+  /// No description provided for @houseCreatedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşların bu kodla eve katılabilir:'**
+  String get houseCreatedMessage;
+
+  /// No description provided for @continueButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam'**
+  String get continueButton;
+
+  /// No description provided for @copyInviteCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu kopyala'**
+  String get copyInviteCode;
+
+  /// No description provided for @inviteCodeCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu kopyalandı'**
+  String get inviteCodeCopied;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsHouseSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev'**
+  String get settingsHouseSection;
+
+  /// No description provided for @settingsMembersSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşları'**
+  String get settingsMembersSection;
+
+  /// No description provided for @switchMemberHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamayı kimin kullandığını seç. Prototipte tüm ev arkadaşları aynı telefonu kullanıyor.'**
+  String get switchMemberHint;
+
+  /// No description provided for @addMemberButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşı ekle'**
+  String get addMemberButton;
+
+  /// No description provided for @addButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get addButton;
+
+  /// No description provided for @cancelButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get cancelButton;
+
+  /// No description provided for @leaveHouseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonda evden çık'**
+  String get leaveHouseButton;
+
+  /// No description provided for @leaveHouseMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev ve faturaları silinmez. Davet koduyla tekrar katılabilirsin.'**
+  String get leaveHouseMessage;
+
+  /// No description provided for @leaveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çık'**
+  String get leaveButton;
+
+  /// Shown under the house name on the home screen
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen: {name}'**
+  String currentMemberLabel(String name);
+
+  /// No description provided for @memberNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşının adı'**
+  String get memberNameLabel;
+
+  /// No description provided for @settingsTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settingsTooltip;
+
+  /// No description provided for @addBillTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura ekle'**
+  String get addBillTitle;
+
+  /// No description provided for @billTitleLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık'**
+  String get billTitleLabel;
+
+  /// No description provided for @billTitleHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. Kasım elektrik'**
+  String get billTitleHint;
+
+  /// No description provided for @billCategoryLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tür'**
+  String get billCategoryLabel;
+
+  /// No description provided for @billAmountLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutar (₺)'**
+  String get billAmountLabel;
+
+  /// No description provided for @billAmountHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. 1250,50'**
+  String get billAmountHint;
+
+  /// No description provided for @billDueDateLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son ödeme tarihi'**
+  String get billDueDateLabel;
+
+  /// No description provided for @billSharedByLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimler paylaşıyor'**
+  String get billSharedByLabel;
+
+  /// No description provided for @amountInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir tutar gir'**
+  String get amountInvalid;
+
+  /// No description provided for @amountNotPositive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutar sıfırdan büyük olmalı'**
+  String get amountNotPositive;
+
+  /// No description provided for @noMemberSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir kişi seç'**
+  String get noMemberSelected;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get saveButton;
+
+  /// No description provided for @billUnpaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödenmedi'**
+  String get billUnpaid;
+
+  /// No description provided for @billPaidBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} ödedi'**
+  String billPaidBy(String name);
+
+  /// No description provided for @billOverdue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gecikti'**
+  String get billOverdue;
+
+  /// No description provided for @billDueOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son gün: {date}'**
+  String billDueOn(String date);
+
+  /// No description provided for @billDetailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura'**
+  String get billDetailTitle;
+
+  /// No description provided for @billSharesSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi başı paylar'**
+  String get billSharesSection;
+
+  /// No description provided for @shareStatusPayer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faturayı ödedi'**
+  String get shareStatusPayer;
+
+  /// No description provided for @shareStatusPaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Payını verdi'**
+  String get shareStatusPaid;
+
+  /// No description provided for @shareStatusOwes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Payını vermedi'**
+  String get shareStatusOwes;
+
+  /// No description provided for @shareStatusWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura henüz ödenmedi'**
+  String get shareStatusWaiting;
+
+  /// No description provided for @iPaidBillButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu faturayı ben ödedim'**
+  String get iPaidBillButton;
+
+  /// No description provided for @iPaidShareButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Payımı ödedim'**
+  String get iPaidShareButton;
+
+  /// No description provided for @deleteBillTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faturayı sil'**
+  String get deleteBillTooltip;
+
+  /// No description provided for @deleteBillTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura silinsin mi?'**
+  String get deleteBillTitle;
+
+  /// No description provided for @deleteBillMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fatura ve paylar kalıcı olarak silinir.'**
+  String get deleteBillMessage;
+
+  /// No description provided for @deleteButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get deleteButton;
+
+  /// No description provided for @memberYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} (sen)'**
+  String memberYou(String name);
+
+  /// No description provided for @balanceYouOwe.
+  ///
+  /// In tr, this message translates to:
+  /// **'Borcun'**
+  String get balanceYouOwe;
+
+  /// No description provided for @balanceYouGet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alacağın'**
+  String get balanceYouGet;
+
+  /// No description provided for @balancesAllDebts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evdeki tüm borçlar'**
+  String get balancesAllDebts;
+
+  /// No description provided for @balancesHowToSettle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Borç, fatura detayında \"Payımı ödedim\" ile kapanır.'**
+  String get balancesHowToSettle;
 }
 
 class _AppLocalizationsDelegate

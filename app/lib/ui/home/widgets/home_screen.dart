@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../routing/routes.dart';
 import '../../balances/widgets/balances_tab.dart';
 import '../../bills/widgets/bills_tab.dart';
 import '../../chat/widgets/chat_tab.dart';
+import '../../core/session_view_model.dart';
 
 /// First screen of the app, with a bottom bar for bills, balances and chat.
 ///
@@ -24,9 +27,31 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final session = context.watch<SessionViewModel>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(
+        // House name, with the current member under it so it is always
+        // clear who is using the app in the phase 1 demo.
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(session.house?.name ?? l10n.appTitle),
+            if (session.currentMember case final member?)
+              Text(
+                l10n.currentMemberLabel(member.name),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: l10n.settingsTooltip,
+            icon: const Icon(Icons.settings),
+            onPressed: () => Navigator.pushNamed(context, Routes.settings),
+          ),
+        ],
+      ),
       body: _tabs[_selectedTab],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTab,

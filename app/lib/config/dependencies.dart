@@ -8,6 +8,7 @@ import '../data/repositories/house/house_repository_sqlite.dart';
 import '../data/services/database/app_database.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/preferences_service.dart';
+import '../ui/core/session_view_model.dart';
 
 /// Every object the app shares through provider is registered here.
 ///
@@ -28,5 +29,12 @@ List<SingleChildWidget> providers(NotificationService notificationService) => [
       context.read<AppDatabase>(),
       context.read<NotificationService>(),
     ),
+  ),
+  // App state: the current house and member, used by every screen.
+  ChangeNotifierProvider<SessionViewModel>(
+    create: (context) => SessionViewModel(
+      context.read<HouseRepository>(),
+      context.read<PreferencesService>(),
+    )..load(),
   ),
 ];
