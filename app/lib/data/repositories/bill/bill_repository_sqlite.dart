@@ -7,7 +7,8 @@ import '../../services/database/app_database.dart';
 import '../../services/notification_service.dart';
 import 'bill_repository.dart';
 
-/// [BillRepository] that stores bills and shares in SQLite.
+/// [BillRepository] that stores bills and shares in SQLite, on this phone.
+/// [BillRepositoryFirebase] uses it for the local copy.
 ///
 /// It also keeps the due date reminders in sync: a reminder is scheduled when
 /// a bill is added and cancelled when the bill is paid or deleted.
@@ -69,6 +70,14 @@ class BillRepositorySqlite implements BillRepository {
     return rows.map(Bill.fromMap).toList();
   }
 
+  /// The bill with [billId], or null. Not part of [BillRepository]: only
+  /// [BillRepositoryFirebase] needs it, to find the house of a bill.
+  Future<Bill?> getBill(String billId) async {
+    final db = await _appDatabase.database;
+    final rows = await db.query('bills', where: 'id = ?', whereArgs: [billId]);
+    return rows.isEmpty ? null : Bill.fromMap(rows.first);
+  }
+
   @override
   Future<List<BillShare>> getShares(String billId) async {
     final db = await _appDatabase.database;
@@ -124,4 +133,8 @@ class BillRepositorySqlite implements BillRepository {
     await db.delete('bills', where: 'id = ?', whereArgs: [billId]);
     await _notifications.cancelBillReminder(billId);
   }
+
+  // Everything is on this phone, so nothing changes elsewhere.
+  @override
+  Stream<void> get changes => const Stream.empty();
 }

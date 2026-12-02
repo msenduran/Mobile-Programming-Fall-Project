@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Who may read and write what in Firestore. The app's API key is public
+// (it is inside the app), so these rules are what keeps a house private.
+// Main rule: only the members of a house can see or change it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function houseDoc(houseId) {
+      return /databases/$(database)/documents/houses/$(houseId);
+    }
+
+    // For reads: is the user in the house's member_uids?
+    function isMember(houseId) {
+      return signedIn()
+        && request.auth.uid in get(houseDoc(houseId)).data.member_uids;
+    }
+
+    // For writes: the same, but looking at the house as it will be after
+    // this write. Needed when a house and its first member are created
+    // together in one batch.
+    function isMemberAfter(houseId) {
+      return signedIn()
+        && request.auth.uid in getAfter(houseDoc(houseId)).data.member_uids;
+    }
+
+    match /houses/{houseId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.member_uids;
+
+      // A new house has only its creator as a member.
+      allow create: if signedIn()
+        && request.resource.data.id == houseId
+        && request.resource.data.member_uids == [request.auth.uid];
+
+      // Joining with an invite code: the only allowed change is adding
+      // yourself to member_uids. Nobody can remove others or rename the house.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_uids'])
+        && request.resource.data.member_uids.hasAll(resource.data.member_uids)
+        && request.resource.data.member_uids.removeAll(resource.data.member_uids)
+             .hasOnly([request.auth.uid]);
+
+      allow delete: if false;
+
+      match /members/{memberId} {
+        allow read: if isMember(houseId);
+        // You can only add yourself.
+        allow create: if isMemberAfter(houseId)
+          && request.resource.data.id == memberId
+          && request.resource.data.house_id == houseId
+          && request.resource.data.user_id == request.auth.uid;
+        allow update, delete: if false;
+      }
+
+      match /bills/{billId} {
+        allow read, delete: if isMember(houseId);
+        allow create, update: if isMemberAfter(houseId)
+          && request.resource.data.id == billId
+          && request.resource.data.house_id == houseId;
+      }
+    }
+
+    // inviteCodes/{code} -> house_id. Anyone signed in can look up one code
+    // they typed, but nobody can list all codes.
+    match /inviteCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isMemberAfter(request.resource.data.house_id)
+        && getAfter(houseDoc(request.resource.data.house_id)).data.invite_code == code;
+      allow update, delete: if false;
+    }
+  }
+}

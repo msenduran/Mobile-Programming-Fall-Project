@@ -7,39 +7,61 @@ import 'package:ogrenci_evim/l10n/app_localizations.dart';
 import 'package:ogrenci_evim/routing/routes.dart';
 import 'package:ogrenci_evim/ui/core/session_view_model.dart';
 import 'package:provider/provider.dart';
-import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/repositories/auth/fake_auth_repository.dart';
 import '../data/repositories/bill/fake_bill_repository.dart';
 import '../data/repositories/house/fake_house_repository.dart';
 
+/// The fakes behind a test app, so tests can change data and check it.
+class TestWorld {
+  TestWorld({String? signedInAs, FakeBillRepository? bills})
+    : auth = FakeAuthRepository(signedInAs: signedInAs),
+      bills = bills ?? FakeBillRepository() {
+    houses.currentUserId = () => auth.currentUserId;
+  }
+
+  final FakeAuthRepository auth;
+  final houses = FakeHouseRepository();
+  final FakeBillRepository bills;
+  late final SessionViewModel session;
+
+  /// Waits until the session has finished loading after a sign in / out.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      for (var i = 0; i < 50 && (session.isLoading || i < 2); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    });
+    await tester.pumpAndSettle();
+  }
+}
+
 /// Starts the app's real routes with fake repositories, in Turkish.
 ///
-/// Returns the session so tests can set up a house before or after pumping.
-/// An empty [FakeBillRepository] is provided; [extraProviders] can replace
-/// it with one that has bills.
-Future<SessionViewModel> pumpTestApp(
+/// By default `ayse` is signed in. [setUp] runs before the first frame,
+/// e.g. to create a house. [bills] gives bills made before the app starts.
+Future<TestWorld> pumpTestApp(
   WidgetTester tester, {
-  FakeHouseRepository? houses,
-  Future<void> Function(SessionViewModel session)? setUp,
-  List<SingleChildWidget> extraProviders = const [],
+  String? signedInAs = 'ayse',
+  Future<void> Function(TestWorld world)? setUp,
+  FakeBillRepository? bills,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  final session = SessionViewModel(
-    houses ?? FakeHouseRepository(),
+  final world = TestWorld(signedInAs: signedInAs, bills: bills);
+  world.session = SessionViewModel(
+    world.auth,
+    world.houses,
     PreferencesService(),
   );
-  await tester.runAsync(() async {
-    await session.load();
-    await setUp?.call(session);
-  });
+  await world.settle(tester);
+  if (setUp != null) await tester.runAsync(() => setUp(world));
 
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider<SessionViewModel>.value(value: session),
-        Provider<BillRepository>.value(value: FakeBillRepository()),
-        ...extraProviders,
+        ChangeNotifierProvider<SessionViewModel>.value(value: world.session),
+        Provider<BillRepository>.value(value: world.bills),
       ],
       child: MaterialApp(
         locale: const Locale('tr'),
@@ -54,6 +76,13 @@ Future<SessionViewModel> pumpTestApp(
       ),
     ),
   );
-  await tester.pumpAndSettle();
-  return session;
+  await world.settle(tester);
+  return world;
+}
+
+/// [setUp] for [pumpTestApp]: Ayşe (m1, signed in) created "Avcılar Evi"
+/// and Mehmet (m2) joined it from his phone.
+Future<void> ayseAndMehmet(TestWorld world) async {
+  final house = await world.session.createHouse('Avcılar Evi', 'Ayşe');
+  world.houses.addMember(house.id, 'Mehmet', 'mehmet');
 }

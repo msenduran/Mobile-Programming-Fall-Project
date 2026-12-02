@@ -3,8 +3,9 @@ import '../../../domain/models/bill_share.dart';
 
 /// Bills of a house and how they are shared between members.
 ///
-/// Screens and ViewModels use this abstract class. The SQLite version is
-/// [BillRepositorySqlite]; a Firebase version will be added in phase 2.
+/// Screens and ViewModels use this abstract class. [BillRepositorySqlite]
+/// keeps the bills on this phone; [BillRepositoryFirebase] also sends them to
+/// the other members' phones.
 abstract class BillRepository {
   /// Saves [bill] and splits its amount evenly between [memberIds], one
   /// [BillShare] per member.
@@ -28,4 +29,7 @@ abstract class BillRepository {
 
   /// Deletes the bill and its shares.
   Future<void> deleteBill(String billId);
+
+  /// Fires when bills changed on another phone, so lists can load again.
+  Stream<void> get changes;
 }

@@ -11,7 +11,7 @@ class AppDatabase {
   AppDatabase({this.path});
 
   static const _fileName = 'ogrenci_evim.db';
-  static const _version = 1;
+  static const _version = 2;
 
   final String? path;
   Database? _database;
@@ -49,7 +49,8 @@ class AppDatabase {
         id TEXT PRIMARY KEY,
         house_id TEXT NOT NULL REFERENCES houses (id) ON DELETE CASCADE,
         name TEXT NOT NULL,
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        user_id TEXT
       )
     ''');
 
@@ -85,8 +86,18 @@ class AppDatabase {
     await db.execute('CREATE INDEX bills_house_id ON bills (house_id)');
   }
 
+  /// Deletes every row, e.g. when the user signs out, so the next user of
+  /// this phone doesn't see the old house. Shares and members go with their
+  /// house through ON DELETE CASCADE.
+  Future<void> clear() async {
+    final db = await database;
+    await db.delete('houses');
+  }
+
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    // Migration steps go here, for example:
-    // if (oldVersion < 2) { await db.execute('ALTER TABLE ...'); }
+    // Version 2: members are linked to a Firebase user.
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE members ADD COLUMN user_id TEXT');
+    }
   }
 }

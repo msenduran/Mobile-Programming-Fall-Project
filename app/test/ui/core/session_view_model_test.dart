@@ -4,93 +4,122 @@ import 'package:ogrenci_evim/data/services/preferences_service.dart';
 import 'package:ogrenci_evim/ui/core/session_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../data/repositories/auth/fake_auth_repository.dart';
 import '../../data/repositories/house/fake_house_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late FakeAuthRepository auth;
   late FakeHouseRepository houses;
   late PreferencesService preferences;
-  late SessionViewModel session;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    houses = FakeHouseRepository();
+    auth = FakeAuthRepository();
+    houses = FakeHouseRepository(currentUserId: () => auth.currentUserId);
     preferences = PreferencesService();
-    session = SessionViewModel(houses, preferences);
   });
 
-  test('starts without a house when nothing is saved', () async {
-    expect(session.isLoading, isTrue);
-    await session.load();
+  /// Lets the session react to the auth stream.
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+  Future<SessionViewModel> start() async {
+    final session = SessionViewModel(auth, houses, preferences);
+    await settle();
+    return session;
+  }
+
+  test('nobody is signed in at first', () async {
+    final session = await start();
     expect(session.isLoading, isFalse);
+    expect(session.isSignedIn, isFalse);
     expect(session.hasHouse, isFalse);
   });
 
-  test('createHouse opens the house and saves the ids', () async {
-    await session.load();
+  test('a new user has no house', () async {
+    final session = await start();
+    await session.register('ayse@test.com', 'secret1');
+    await settle();
+    expect(session.isSignedIn, isTrue);
+    expect(session.hasHouse, isFalse);
+  });
+
+  test('createHouse opens the house with the user as member', () async {
+    auth.switchTo('ayse');
+    final session = await start();
     final house = await session.createHouse('Avcılar Evi', 'Ayşe');
 
     expect(session.house?.id, house.id);
     expect(session.currentMember?.name, 'Ayşe');
+    expect(session.currentMember?.userId, 'ayse');
     expect(await preferences.getCurrentHouseId(), house.id);
-    expect(await preferences.getCurrentMemberId(), session.currentMember!.id);
+    expect(houses.syncing, house.id);
   });
 
-  test('load opens the saved house after a restart', () async {
-    await session.createHouse('Avcılar Evi', 'Ayşe');
+  test('signing in on a new phone finds the user\'s house', () async {
+    auth.switchTo('ayse');
+    final first = await start();
+    await first.createHouse('Avcılar Evi', 'Ayşe');
 
-    final restarted = SessionViewModel(houses, preferences);
-    await restarted.load();
-    expect(restarted.house?.name, 'Avcılar Evi');
-    expect(restarted.currentMember?.name, 'Ayşe');
+    // A new phone: nothing saved.
+    SharedPreferences.setMockInitialValues({});
+    auth.switchTo(null);
+    final session = SessionViewModel(auth, houses, PreferencesService());
+    await settle();
+    auth.switchTo('ayse');
+    await settle();
+    expect(session.house?.name, 'Avcılar Evi');
+    expect(session.currentMember?.name, 'Ayşe');
   });
 
-  test('load clears saved ids of a house that no longer exists', () async {
-    await preferences.setCurrentHouseId('gone');
-    await preferences.setCurrentMemberId('gone');
+  test('the current member is the one of the signed in user', () async {
+    auth.switchTo('ayse');
+    final session = await start();
+    final house = await session.createHouse('Avcılar Evi', 'Ayşe');
+    houses.addMember(house.id, 'Mehmet', 'mehmet');
+    await settle();
+    expect(session.members.map((m) => m.name), ['Ayşe', 'Mehmet']);
+    expect(session.currentMember?.name, 'Ayşe');
 
-    await session.load();
-    expect(session.hasHouse, isFalse);
-    expect(await preferences.getCurrentHouseId(), isNull);
+    auth.switchTo('mehmet');
+    await settle();
+    expect(session.currentMember?.name, 'Mehmet');
+    expect(session.memberName('m1'), 'Ayşe');
   });
 
-  test('joinHouse adds a member to the house with the code', () async {
-    await session.createHouse('Avcılar Evi', 'Ayşe');
-    final other = SessionViewModel(houses, PreferencesService());
+  test('joinHouse adds the user to the house with the code', () async {
+    houses.currentUserId = () => 'ayse';
+    await houses.createHouse('Avcılar Evi', 'Ayşe');
+    houses.currentUserId = () => auth.currentUserId;
 
-    await other.joinHouse(' k7q2xm ', 'Mehmet');
-    expect(other.house?.name, 'Avcılar Evi');
-    expect(other.members.map((m) => m.name), ['Ayşe', 'Mehmet']);
-    expect(other.currentMember?.name, 'Mehmet');
+    auth.switchTo('mehmet');
+    final session = await start();
+    await session.joinHouse(' k7q2xm ', 'Mehmet');
+    expect(session.house?.name, 'Avcılar Evi');
+    expect(session.currentMember?.name, 'Mehmet');
   });
 
   test('joinHouse throws for a wrong code', () async {
-    await session.load();
+    auth.switchTo('ayse');
+    final session = await start();
     expect(
       () => session.joinHouse('WRONG1', 'Mehmet'),
       throwsA(isA<InviteCodeNotFoundException>()),
     );
   });
 
-  test('addMember and switchMember change the current member', () async {
+  test('signing out forgets the house on this phone', () async {
+    auth.switchTo('ayse');
+    final session = await start();
     await session.createHouse('Avcılar Evi', 'Ayşe');
-    await session.addMember('Samet');
-    expect(session.currentMember?.name, 'Ayşe');
 
-    final samet = session.members.firstWhere((m) => m.name == 'Samet');
-    await session.switchMember(samet.id);
-    expect(session.currentMember?.name, 'Samet');
-    expect(await preferences.getCurrentMemberId(), samet.id);
-    expect(session.memberName(samet.id), 'Samet');
-  });
-
-  test('leaveHouse forgets the house on this phone', () async {
-    await session.createHouse('Avcılar Evi', 'Ayşe');
-    await session.leaveHouse();
-
+    await session.signOut();
+    await settle();
+    expect(session.isSignedIn, isFalse);
     expect(session.hasHouse, isFalse);
     expect(await preferences.getCurrentHouseId(), isNull);
+    expect(houses.syncing, isNull);
     expect(houses.houses, hasLength(1), reason: 'the house is not deleted');
   });
 }

@@ -1,0 +1,24 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "ogrenci-evim-10be6",
+          "appId": "1:238207677377:android:95cfef7e31bdadf4ed3540",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "ogrenci-evim-10be6",
+          "configurations": {
+            "android": "1:238207677377:android:95cfef7e31bdadf4ed3540"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

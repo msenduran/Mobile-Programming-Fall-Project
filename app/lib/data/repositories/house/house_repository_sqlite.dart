@@ -7,14 +7,22 @@ import '../../../utils/invite_code.dart';
 import '../../services/database/app_database.dart';
 import 'house_repository.dart';
 
-/// [HouseRepository] that stores houses and members in SQLite.
+/// [HouseRepository] that stores houses and members only in SQLite, on this
+/// phone. It was the whole app in the midterm prototype; now
+/// [HouseRepositoryFirebase] uses it to read the local copy.
 class HouseRepositorySqlite implements HouseRepository {
   /// [newCode] is only given in tests, to control which invite codes are made.
-  HouseRepositorySqlite(this._appDatabase, {String Function()? newCode})
-    : _newCode = newCode ?? newInviteCode;
+  /// [currentUserId] gives the signed in user for new members.
+  HouseRepositorySqlite(
+    this._appDatabase, {
+    String Function()? newCode,
+    String? Function()? currentUserId,
+  }) : _newCode = newCode ?? newInviteCode,
+       _currentUserId = currentUserId ?? (() => null);
 
   final AppDatabase _appDatabase;
   final String Function() _newCode;
+  final String? Function() _currentUserId;
 
   @override
   Future<(House, Member)> createHouse(
@@ -38,6 +46,7 @@ class HouseRepositorySqlite implements HouseRepository {
         houseId: house.id,
         name: memberName.trim(),
         createdAt: now,
+        userId: _currentUserId(),
       );
       await txn.insert('houses', house.toMap());
       await txn.insert('members', member.toMap());
@@ -80,6 +89,7 @@ class HouseRepositorySqlite implements HouseRepository {
       houseId: rows.first['id'] as String,
       name: memberName.trim(),
       createdAt: DateTime.now().toUtc(),
+      userId: _currentUserId(),
     );
     await db.insert('members', member.toMap());
     return member;
@@ -107,4 +117,28 @@ class HouseRepositorySqlite implements HouseRepository {
     );
     return rows.map(Member.fromMap).toList();
   }
+
+  @override
+  Future<String?> houseIdOfUser(String userId) async {
+    final db = await _appDatabase.database;
+    final rows = await db.query(
+      'members',
+      columns: ['house_id'],
+      where: 'user_id = ?',
+      whereArgs: [userId],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first['house_id'] as String;
+  }
+
+  // Everything is on this phone, so there is nothing to sync.
+  @override
+  void startSync(String houseId) {}
+
+  // The data is only here, so it is kept.
+  @override
+  Future<void> stopSync() async {}
+
+  @override
+  Stream<void> get changes => const Stream.empty();
 }

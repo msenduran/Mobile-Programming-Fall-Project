@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/repositories/house/house_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../core/session_view_model.dart';
 import '../../core/validators.dart';
@@ -65,11 +66,14 @@ class _CreateHouseScreenState extends State<CreateHouseScreen> {
       );
       if (!mounted) return;
       Navigator.popUntil(context, (route) => route.isFirst);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
+      final message = e is OfflineException
+          ? l10n.offlineError
+          : l10n.genericError;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.genericError)));
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

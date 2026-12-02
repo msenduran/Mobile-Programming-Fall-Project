@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenci_evim/data/services/database/app_database.dart';
 import 'package:sqflite/sqflite.dart';
@@ -99,5 +101,56 @@ void main() {
     });
 
     await expectLater(insert, throwsA(isA<DatabaseException>()));
+  });
+
+  test('clear deletes everything', () async {
+    // A database of its own, so clear() runs on the AppDatabase we fill.
+    await db.close();
+    final path = '${Directory.systemTemp.createTempSync().path}/clear.db';
+    final appDatabase = AppDatabase(path: path);
+    db = await appDatabase.database;
+    await db.insert('houses', {
+      'id': 'h1',
+      'name': 'Avcılar Evi',
+      'invite_code': 'K7Q2XM',
+      'created_at': 0,
+    });
+    await db.insert('members', {
+      'id': 'm1',
+      'house_id': 'h1',
+      'name': 'Ayşe',
+      'created_at': 0,
+    });
+
+    await appDatabase.clear();
+    expect(await count('houses'), 0);
+    expect(await count('members'), 0);
+  });
+
+  test('version 1 databases get the user_id column', () async {
+    // A file database, because an in-memory one is gone after closing it.
+    final path = '${Directory.systemTemp.createTempSync().path}/v1.db';
+    final v1 = await openDatabase(
+      path,
+      version: 1,
+      onCreate: (db, _) => db.execute(
+        'CREATE TABLE members (id TEXT PRIMARY KEY, house_id TEXT NOT NULL, '
+        'name TEXT NOT NULL, created_at INTEGER NOT NULL)',
+      ),
+    );
+    await v1.insert('members', {
+      'id': 'm1',
+      'house_id': 'h1',
+      'name': 'Ayşe',
+      'created_at': 0,
+    });
+    await v1.close();
+
+    final v2 = await AppDatabase(path: path).database;
+    final rows = await v2.query('members');
+    expect(rows.single['name'], 'Ayşe');
+    expect(rows.single.containsKey('user_id'), isTrue);
+    expect(rows.single['user_id'], isNull);
+    await v2.close();
   });
 }

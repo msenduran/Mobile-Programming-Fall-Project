@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:ogrenci_evim/data/repositories/bill/bill_repository.dart';
-import 'package:ogrenci_evim/ui/core/session_view_model.dart';
-import 'package:provider/provider.dart';
 
 import '../../data/repositories/bill/fake_bill_repository.dart';
 import '../test_app.dart';
@@ -15,15 +12,9 @@ void main() {
 
   setUp(() => bills = FakeBillRepository());
 
-  /// Opens the app in a house with Ayşe (m1, current member) and Mehmet (m2).
-  Future<SessionViewModel> pumpHouse(WidgetTester tester) => pumpTestApp(
-    tester,
-    setUp: (session) async {
-      await session.createHouse('Avcılar Evi', 'Ayşe');
-      await session.addMember('Mehmet');
-    },
-    extraProviders: [Provider<BillRepository>.value(value: bills)],
-  );
+  /// Opens the app in a house with Ayşe (m1, signed in) and Mehmet (m2).
+  Future<TestWorld> pumpHouse(WidgetTester tester) =>
+      pumpTestApp(tester, setUp: ayseAndMehmet, bills: bills);
 
   testWidgets('shows the empty state when there are no bills', (tester) async {
     await pumpHouse(tester);
@@ -61,7 +52,7 @@ void main() {
     tester,
   ) async {
     await bills.addBill(testBill(), ['m1', 'm2']);
-    final session = await pumpHouse(tester);
+    final world = await pumpHouse(tester);
 
     await tester.tap(find.text('Kasım elektrik'));
     await tester.pumpAndSettle();
@@ -75,9 +66,10 @@ void main() {
     expect(find.text('Payını vermedi'), findsOneWidget);
     expect(find.text('Payımı ödedim'), findsNothing);
 
-    // Now Mehmet uses the phone and gives his share to Ayşe.
-    await tester.runAsync(() => session.switchMember(session.members.last.id));
-    await tester.pumpAndSettle();
+    // Mehmet signs in (like opening the app on his phone) and gives his
+    // share to Ayşe.
+    world.auth.switchTo('mehmet');
+    await world.settle(tester);
     await tester.tap(find.text('Payımı ödedim'));
     await tester.pumpAndSettle();
     expect(find.text('Payını verdi'), findsOneWidget);

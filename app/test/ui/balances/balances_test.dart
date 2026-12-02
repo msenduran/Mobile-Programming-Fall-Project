@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:ogrenci_evim/data/repositories/bill/bill_repository.dart';
 import 'package:ogrenci_evim/ui/balances/view_models/balances_view_model.dart';
-import 'package:provider/provider.dart';
 
 import '../../data/repositories/bill/fake_bill_repository.dart';
 import '../test_app.dart';
@@ -47,12 +45,11 @@ void main() {
   Future<void> pumpHouse(WidgetTester tester) async {
     await pumpTestApp(
       tester,
-      setUp: (session) async {
-        await session.createHouse('Avcılar Evi', 'Ayşe'); // m1
-        await session.addMember('Mehmet'); // m2
-        await session.addMember('Samet'); // m3
+      bills: bills,
+      setUp: (world) async {
+        await ayseAndMehmet(world); // Ayşe m1, Mehmet m2
+        world.houses.addMember(world.session.house!.id, 'Samet', 'samet');
       },
-      extraProviders: [Provider<BillRepository>.value(value: bills)],
     );
     await tester.tap(find.text('Borçlar'));
     await tester.pumpAndSettle();

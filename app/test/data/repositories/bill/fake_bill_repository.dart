@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ogrenci_evim/data/repositories/bill/bill_repository.dart';
 import 'package:ogrenci_evim/domain/models/bill.dart';
 import 'package:ogrenci_evim/domain/models/bill_share.dart';
@@ -10,6 +12,13 @@ class FakeBillRepository implements BillRepository {
   final shares = <BillShare>[];
 
   static final _paidAt = DateTime.utc(2026, 11, 20);
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  /// Test helper: a housemate changed a bill on their phone.
+  void changedElsewhere() => _changes.add(null);
 
   @override
   Future<void> addBill(Bill bill, List<String> memberIds) async {

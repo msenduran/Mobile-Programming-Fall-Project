@@ -138,35 +138,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMembersSection => 'Housemates';
 
   @override
-  String get switchMemberHint =>
-      'Choose who is using the app. In the prototype all housemates share one phone.';
-
-  @override
-  String get addMemberButton => 'Add a housemate';
-
-  @override
-  String get addButton => 'Add';
-
-  @override
   String get cancelButton => 'Cancel';
-
-  @override
-  String get leaveHouseButton => 'Leave the house on this phone';
-
-  @override
-  String get leaveHouseMessage =>
-      'The house and its bills are not deleted. You can join again with the invite code.';
-
-  @override
-  String get leaveButton => 'Leave';
 
   @override
   String currentMemberLabel(String name) {
     return 'You: $name';
   }
-
-  @override
-  String get memberNameLabel => 'Housemate\'s name';
 
   @override
   String get settingsTooltip => 'Settings';
@@ -277,4 +254,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get balancesHowToSettle =>
       'A debt is settled with \"I paid my share\" on the bill.';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get registerTitle => 'Create an account';
+
+  @override
+  String get emailLabel => 'E-mail';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get signInButton => 'Sign in';
+
+  @override
+  String get registerButton => 'Sign up';
+
+  @override
+  String get switchToRegister => 'No account yet? Sign up';
+
+  @override
+  String get switchToSignIn => 'Already have an account? Sign in';
+
+  @override
+  String get authInvalidEmail => 'Enter a valid e-mail address';
+
+  @override
+  String get authWrongCredentials => 'Wrong e-mail or password';
+
+  @override
+  String get authEmailInUse => 'There is already an account with this e-mail';
+
+  @override
+  String get authWeakPassword => 'The password must be at least 6 characters';
+
+  @override
+  String get offlineError => 'This needs an internet connection';
+
+  @override
+  String get signOutButton => 'Sign out';
+
+  @override
+  String get signOutMessage =>
+      'The copy on this phone is deleted. The house and bills stay with your account and come back when you sign in again.';
+
+  @override
+  String get membersHint =>
+      'Your housemates join from their own phones with this invite code.';
 }
