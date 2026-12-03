@@ -33,6 +33,10 @@ class BillDetailViewModel extends ChangeNotifier {
   /// True while "I paid this bill" can be pressed: nobody paid it yet.
   bool get canPayBill => !_bill.isPaid;
 
+  /// True while the bill can be edited: nobody paid it yet. Also waits for
+  /// the shares, because the form needs to know who splits the bill.
+  bool get canEdit => !_isLoading && !_bill.isPaid;
+
   /// True if [memberId] can press "I paid my share": someone else paid the
   /// bill and this member still owes their share.
   bool canPayShare(String memberId) {

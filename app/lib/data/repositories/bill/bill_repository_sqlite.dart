@@ -11,7 +11,7 @@ import 'bill_repository.dart';
 /// [BillRepositoryFirebase] uses it for the local copy.
 ///
 /// It also keeps the due date reminders in sync: a reminder is scheduled when
-/// a bill is added and cancelled when the bill is paid or deleted.
+/// a bill is added or edited and cancelled when the bill is paid or deleted.
 class BillRepositorySqlite implements BillRepository {
   /// [clock] is only given in tests, to control the time saved in `paid_at`.
   BillRepositorySqlite(
@@ -28,34 +28,74 @@ class BillRepositorySqlite implements BillRepository {
 
   @override
   Future<void> addBill(Bill bill, List<String> memberIds) async {
-    if (memberIds.isEmpty) {
-      throw ArgumentError.value(memberIds, 'memberIds', 'must not be empty');
-    }
-    if (memberIds.toSet().length != memberIds.length) {
-      throw ArgumentError.value(memberIds, 'memberIds', 'has duplicates');
-    }
-
+    _checkMemberIds(memberIds);
     final db = await _appDatabase.database;
-    final amounts = splitEvenly(bill.amountKurus, memberIds.length);
 
     // A bill is never saved without its shares: if one insert fails,
     // nothing is saved.
     await db.transaction((txn) async {
       await txn.insert('bills', bill.toMap());
-      for (var i = 0; i < memberIds.length; i++) {
-        final share = BillShare(
-          billId: bill.id,
-          memberId: memberIds[i],
-          amountKurus: amounts[i],
-        );
-        await txn.insert('bill_shares', share.toMap());
-      }
+      await _insertShares(txn, bill, memberIds);
       if (bill.paidBy != null) {
         await _markShareAsPaid(txn, bill.id, bill.paidBy!);
       }
     });
     // Only after the bill is saved; it does nothing for a paid bill.
     await _notifications.scheduleBillReminder(bill);
+  }
+
+  @override
+  Future<void> updateBill(Bill bill, List<String> memberIds) async {
+    _checkMemberIds(memberIds);
+    final db = await _appDatabase.database;
+
+    await db.transaction((txn) async {
+      // "paid_by IS NULL" makes sure a paid bill is never changed, even if a
+      // housemate paid it while the form was open.
+      final updated = await txn.update(
+        'bills',
+        bill.toMap(),
+        where: 'id = ? AND paid_by IS NULL',
+        whereArgs: [bill.id],
+      );
+      if (updated == 0) throw StateError('Bill is paid or deleted');
+
+      // Nobody has paid yet, so the old shares can simply be replaced.
+      await txn.delete(
+        'bill_shares',
+        where: 'bill_id = ?',
+        whereArgs: [bill.id],
+      );
+      await _insertShares(txn, bill, memberIds);
+    });
+    // Replaces the reminder of the old due date.
+    await _notifications.scheduleBillReminder(bill);
+  }
+
+  void _checkMemberIds(List<String> memberIds) {
+    if (memberIds.isEmpty) {
+      throw ArgumentError.value(memberIds, 'memberIds', 'must not be empty');
+    }
+    if (memberIds.toSet().length != memberIds.length) {
+      throw ArgumentError.value(memberIds, 'memberIds', 'has duplicates');
+    }
+  }
+
+  /// Splits the bill evenly and saves one share per member.
+  Future<void> _insertShares(
+    DatabaseExecutor db,
+    Bill bill,
+    List<String> memberIds,
+  ) async {
+    final amounts = splitEvenly(bill.amountKurus, memberIds.length);
+    for (var i = 0; i < memberIds.length; i++) {
+      final share = BillShare(
+        billId: bill.id,
+        memberId: memberIds[i],
+        amountKurus: amounts[i],
+      );
+      await db.insert('bill_shares', share.toMap());
+    }
   }
 
   @override

@@ -38,6 +38,14 @@ class FakeBillRepository implements BillRepository {
   }
 
   @override
+  Future<void> updateBill(Bill bill, List<String> memberIds) async {
+    final index = bills.indexWhere((b) => b.id == bill.id && !b.isPaid);
+    if (index < 0) throw StateError('Bill is paid or deleted');
+    await deleteBill(bill.id);
+    await addBill(bill, memberIds);
+  }
+
+  @override
   Future<List<Bill>> getBills(String houseId) async =>
       bills.where((b) => b.houseId == houseId).toList()
         ..sort((a, b) => a.dueDate.compareTo(b.dueDate));

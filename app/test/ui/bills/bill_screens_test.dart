@@ -120,4 +120,46 @@ void main() {
     expect(find.text('₺10.000,00'), findsOneWidget);
     expect(bills.shares.map((s) => s.amountKurus), [500000, 500000]);
   });
+
+  testWidgets('editing an unpaid bill', (tester) async {
+    await bills.addBill(testBill(amountKurus: 125050), ['m1']);
+    await pumpHouse(tester);
+    await tester.tap(find.text('Kasım elektrik'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Faturayı düzenle'));
+    await tester.pumpAndSettle();
+
+    // The form starts with the bill as it is now.
+    expect(find.text('Faturayı düzenle'), findsOneWidget);
+    expect(find.text('Kasım elektrik'), findsOneWidget);
+    expect(find.text('1250,50'), findsOneWidget);
+    expect(find.text('10 Ara 2026'), findsOneWidget);
+    CheckboxListTile tile(String name) => tester.widget<CheckboxListTile>(
+      find.widgetWithText(CheckboxListTile, name),
+    );
+    expect(tile('Ayşe').value, isTrue);
+    expect(tile('Mehmet').value, isFalse);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Aralık elektrik');
+    await tester.enterText(find.byType(TextFormField).at(1), '400');
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Mehmet'));
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+
+    // Back on the detail screen, with the new details.
+    expect(find.text('Aralık elektrik'), findsOneWidget);
+    expect(find.text('₺400,00'), findsOneWidget);
+    expect(find.text('₺200,00'), findsNWidgets(2));
+    expect(bills.bills.single.id, 'b1');
+  });
+
+  testWidgets('a paid bill has no edit button', (tester) async {
+    await bills.addBill(testBill(paidBy: 'm2'), ['m1', 'm2']);
+    await pumpHouse(tester);
+    await tester.tap(find.text('Kasım elektrik'));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Faturayı sil'), findsOneWidget);
+    expect(find.byTooltip('Faturayı düzenle'), findsNothing);
+  });
 }

@@ -16,6 +16,14 @@ String formatKurus(int kurus, String locale) {
   return format.format(kurus / 100);
 }
 
+/// Formats an amount for a text field the user can edit: `1250,50` in Turkish
+/// and `1250.50` in English.
+///
+/// There is no thousands separator. With one, deleting the decimals of
+/// `1.250,50` would leave `1.250`, which [parseKurus] reads as 1.25 TL.
+String formatKurusForInput(int kurus, String locale) =>
+    NumberFormat('0.00', locale).format(kurus / 100);
+
 /// Reads an amount the user typed and returns it in kuruş, or null if the
 /// text is not a valid amount.
 ///

@@ -10,29 +10,39 @@ import '../../core/validators.dart';
 import '../view_models/add_bill_view_model.dart';
 import 'bill_category_icon.dart';
 
-/// Form to add rent or a bill to the current house.
+/// Route argument that opens [AddBillScreen] in edit mode: the bill and the
+/// members who split it now.
+typedef EditBillArguments = ({Bill bill, Set<String> memberIds});
+
+/// Form to add rent or a bill to the current house, or to edit one.
 ///
-/// Pops back to the Bills tab after saving; the tab then loads its list again.
+/// Pops back after saving; the screen that opened it then loads again.
 class AddBillScreen extends StatelessWidget {
   const AddBillScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final session = context.read<SessionViewModel>();
+    final edited =
+        ModalRoute.of(context)!.settings.arguments as EditBillArguments?;
 
     return ChangeNotifierProvider(
       create: (context) => AddBillViewModel(
         context.read<BillRepository>(),
         houseId: session.house!.id,
         createdBy: session.currentMember!.id,
+        editedBill: edited?.bill,
       ),
-      child: const _AddBillForm(),
+      child: _AddBillForm(edited: edited),
     );
   }
 }
 
 class _AddBillForm extends StatefulWidget {
-  const _AddBillForm();
+  const _AddBillForm({this.edited});
+
+  /// Null when adding a new bill.
+  final EditBillArguments? edited;
 
   @override
   State<_AddBillForm> createState() => _AddBillFormState();
@@ -46,9 +56,39 @@ class _AddBillFormState extends State<_AddBillForm> {
   DateTime _dueDay = DateUtils.dateOnly(DateTime.now());
 
   /// Ids of the members who split the bill. Everyone is selected at first.
-  late final Set<String> _memberIds = {
-    for (final member in context.read<SessionViewModel>().members) member.id,
-  };
+  late final Set<String> _memberIds;
+
+  @override
+  void initState() {
+    super.initState();
+    final edited = widget.edited;
+    if (edited == null) {
+      final members = context.read<SessionViewModel>().members;
+      _memberIds = {for (final member in members) member.id};
+      return;
+    }
+    // Edit mode: start with the bill as it is now. The amount is filled in
+    // by didChangeDependencies, because it needs the language.
+    final bill = edited.bill;
+    _title.text = bill.title;
+    _category = bill.category;
+    _dueDay = DateUtils.dateOnly(bill.dueDate.toLocal());
+    _memberIds = {...edited.memberIds};
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bill = widget.edited?.bill;
+    if (bill != null && !_amountFilled) {
+      final locale = Localizations.localeOf(context).languageCode;
+      _amount.text = formatKurusForInput(bill.amountKurus, locale);
+      _amountFilled = true;
+    }
+  }
+
+  /// So a later rebuild doesn't overwrite what the user typed.
+  bool _amountFilled = false;
 
   @override
   void dispose() {
@@ -108,7 +148,11 @@ class _AddBillFormState extends State<_AddBillForm> {
     final isSaving = context.watch<AddBillViewModel>().isSaving;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.addBillTitle)),
+      appBar: AppBar(
+        title: Text(
+          widget.edited == null ? l10n.addBillTitle : l10n.editBillTitle,
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

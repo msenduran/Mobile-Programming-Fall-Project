@@ -14,6 +14,13 @@ abstract class BillRepository {
   /// Throws [ArgumentError] if [memberIds] is empty or has duplicates.
   Future<void> addBill(Bill bill, List<String> memberIds);
 
+  /// Saves the new details of a bill nobody has paid yet, and splits its
+  /// amount again between [memberIds].
+  ///
+  /// Throws [StateError] if the bill was paid or deleted in the meantime, and
+  /// [ArgumentError] if [memberIds] is empty or has duplicates.
+  Future<void> updateBill(Bill bill, List<String> memberIds);
+
   /// Returns the bills of the house, the one due first at the top.
   Future<List<Bill>> getBills(String houseId);
 
