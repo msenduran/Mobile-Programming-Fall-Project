@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenci_evim/data/repositories/bill/bill_repository.dart';
+import 'package:ogrenci_evim/data/repositories/chat/chat_repository.dart';
 import 'package:ogrenci_evim/data/services/preferences_service.dart';
 import 'package:ogrenci_evim/l10n/app_localizations.dart';
 import 'package:ogrenci_evim/routing/routes.dart';
@@ -11,19 +12,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/auth/fake_auth_repository.dart';
 import '../data/repositories/bill/fake_bill_repository.dart';
+import '../data/repositories/chat/fake_chat_repository.dart';
 import '../data/repositories/house/fake_house_repository.dart';
 
 /// The fakes behind a test app, so tests can change data and check it.
 class TestWorld {
-  TestWorld({String? signedInAs, FakeBillRepository? bills})
-    : auth = FakeAuthRepository(signedInAs: signedInAs),
-      bills = bills ?? FakeBillRepository() {
+  TestWorld({
+    String? signedInAs,
+    FakeBillRepository? bills,
+    FakeChatRepository? chat,
+  }) : auth = FakeAuthRepository(signedInAs: signedInAs),
+       bills = bills ?? FakeBillRepository(),
+       chat = chat ?? FakeChatRepository() {
     houses.currentUserId = () => auth.currentUserId;
   }
 
   final FakeAuthRepository auth;
   final houses = FakeHouseRepository();
   final FakeBillRepository bills;
+  final FakeChatRepository chat;
   late final SessionViewModel session;
 
   /// Waits until the session has finished loading after a sign in / out.
@@ -40,15 +47,17 @@ class TestWorld {
 /// Starts the app's real routes with fake repositories, in Turkish.
 ///
 /// By default `ayse` is signed in. [setUp] runs before the first frame,
-/// e.g. to create a house. [bills] gives bills made before the app starts.
+/// e.g. to create a house. [bills] and [chat] give bills and messages made
+/// before the app starts.
 Future<TestWorld> pumpTestApp(
   WidgetTester tester, {
   String? signedInAs = 'ayse',
   Future<void> Function(TestWorld world)? setUp,
   FakeBillRepository? bills,
+  FakeChatRepository? chat,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  final world = TestWorld(signedInAs: signedInAs, bills: bills);
+  final world = TestWorld(signedInAs: signedInAs, bills: bills, chat: chat);
   world.session = SessionViewModel(
     world.auth,
     world.houses,
@@ -62,6 +71,7 @@ Future<TestWorld> pumpTestApp(
       providers: [
         ChangeNotifierProvider<SessionViewModel>.value(value: world.session),
         Provider<BillRepository>.value(value: world.bills),
+        Provider<ChatRepository>.value(value: world.chat),
       ],
       child: MaterialApp(
         locale: const Locale('tr'),
