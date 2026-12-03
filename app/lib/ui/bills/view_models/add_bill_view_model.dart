@@ -4,7 +4,7 @@ import '../../../data/repositories/bill/bill_repository.dart';
 import '../../../domain/models/bill.dart';
 import '../../../utils/id.dart';
 
-/// Saves a new bill from the add bill form.
+/// Saves a new or edited bill from the add bill form.
 ///
 /// The form fields themselves are short-lived UI state and stay in the
 /// screen's State; this ViewModel only turns them into a [Bill].
@@ -14,6 +14,7 @@ class AddBillViewModel extends ChangeNotifier {
     this._repository, {
     required this.houseId,
     required this.createdBy,
+    this.editedBill,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -22,6 +23,9 @@ class AddBillViewModel extends ChangeNotifier {
 
   /// The current member, who is adding the bill.
   final String createdBy;
+
+  /// The bill that is being edited, or null when adding a new one.
+  final Bill? editedBill;
   final DateTime Function() _clock;
 
   bool _isSaving = false;
@@ -42,17 +46,20 @@ class AddBillViewModel extends ChangeNotifier {
     _isSaving = true;
     notifyListeners();
     try {
+      final old = editedBill;
       final bill = Bill(
-        id: newId(),
-        houseId: houseId,
+        id: old?.id ?? newId(),
+        houseId: old?.houseId ?? houseId,
         title: title.trim(),
         category: category,
         amountKurus: amountKurus,
         dueDate: DateTime(dueDay.year, dueDay.month, dueDay.day, 12).toUtc(),
-        createdBy: createdBy,
-        createdAt: _clock().toUtc(),
+        createdBy: old?.createdBy ?? createdBy,
+        createdAt: old?.createdAt ?? _clock().toUtc(),
       );
-      await _repository.addBill(bill, memberIds);
+      old == null
+          ? await _repository.addBill(bill, memberIds)
+          : await _repository.updateBill(bill, memberIds);
     } finally {
       _isSaving = false;
       notifyListeners();

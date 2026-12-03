@@ -102,6 +102,7 @@
   "shareStatusWaiting": "Fatura henüz ödenmedi",
   "iPaidBillButton": "Bu faturayı ben ödedim",
   "iPaidShareButton": "Payımı ödedim",
+  "editBillTitle": "Faturayı düzenle",
   "deleteBillTooltip": "Faturayı sil",
   "deleteBillTitle": "Fatura silinsin mi?",
   "deleteBillMessage": "Fatura ve paylar kalıcı olarak silinir.",

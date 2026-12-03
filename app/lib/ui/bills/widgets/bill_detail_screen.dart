@@ -5,9 +5,11 @@ import '../../../data/repositories/bill/bill_repository.dart';
 import '../../../domain/models/bill.dart';
 import '../../../domain/models/bill_share.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/format.dart';
 import '../../core/session_view_model.dart';
 import '../view_models/bill_detail_view_model.dart';
+import 'add_bill_screen.dart';
 import 'bill_category_icon.dart';
 
 /// One bill: its amount, who paid it, and every member's share.
@@ -46,6 +48,12 @@ class _BillDetailView extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.billDetailTitle),
         actions: [
+          if (viewModel.canEdit)
+            IconButton(
+              tooltip: l10n.editBillTitle,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => _edit(context),
+            ),
           IconButton(
             tooltip: l10n.deleteBillTooltip,
             icon: const Icon(Icons.delete_outline),
@@ -117,6 +125,16 @@ class _BillDetailView extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _edit(BuildContext context) async {
+    final viewModel = context.read<BillDetailViewModel>();
+    final EditBillArguments arguments = (
+      bill: viewModel.bill,
+      memberIds: {for (final share in viewModel.shares) share.memberId},
+    );
+    await Navigator.pushNamed(context, Routes.addBill, arguments: arguments);
+    await viewModel.load();
   }
 
   Future<void> _delete(BuildContext context) async {

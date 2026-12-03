@@ -31,11 +31,19 @@ class LocalCache {
     await _save(db, 'members', member.toMap(), 'id = ?', [member.id]);
   }
 
-  /// Saves a bill together with all of its shares.
+  /// Saves a bill together with all of its shares. Shares that are not in
+  /// [shares] are deleted: the bill was edited and no longer includes them.
   Future<void> saveBill(Bill bill, List<BillShare> shares) async {
     final db = await _appDatabase.database;
     await db.transaction((txn) async {
       await _save(txn, 'bills', bill.toMap(), 'id = ?', [bill.id]);
+      final memberIds = [for (final share in shares) share.memberId];
+      final marks = List.filled(memberIds.length, '?').join(', ');
+      await txn.delete(
+        'bill_shares',
+        where: 'bill_id = ? AND member_id NOT IN ($marks)',
+        whereArgs: [bill.id, ...memberIds],
+      );
       for (final share in shares) {
         await _save(
           txn,
