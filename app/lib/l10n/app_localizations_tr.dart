@@ -237,6 +237,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get iPaidShareButton => 'Payımı ödedim';
 
   @override
+  String get editBillTitle => 'Faturayı düzenle';
+
+  @override
   String get deleteBillTooltip => 'Faturayı sil';
 
   @override

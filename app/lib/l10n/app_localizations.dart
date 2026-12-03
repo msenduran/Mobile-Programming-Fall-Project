@@ -530,6 +530,12 @@ abstract class AppLocalizations {
   /// **'Payımı ödedim'**
   String get iPaidShareButton;
 
+  /// No description provided for @editBillTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faturayı düzenle'**
+  String get editBillTitle;
+
   /// No description provided for @deleteBillTooltip.
   ///
   /// In tr, this message translates to:

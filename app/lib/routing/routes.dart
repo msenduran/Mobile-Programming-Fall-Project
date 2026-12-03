@@ -16,6 +16,8 @@ abstract final class Routes {
   static const createHouse = '/house/create';
   static const joinHouse = '/house/join';
   static const settings = '/settings';
+
+  /// Adds a bill, or edits one if the route argument is `EditBillArguments`.
   static const addBill = '/bills/add';
 
   /// Needs the `Bill` to show as the route argument.

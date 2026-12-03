@@ -36,6 +36,18 @@ class BillRepositoryFirebase implements BillRepository {
   }
 
   @override
+  Future<void> updateBill(Bill bill, List<String> memberIds) async {
+    await _local.updateBill(bill, memberIds);
+    final shares = await _local.getShares(bill.id);
+    // paid_by is left out: if a housemate pays the bill at the same moment,
+    // this edit must not make it unpaid again.
+    final doc = FirestoreDocs.billToDoc(bill, shares)..remove('paid_by');
+    _send(
+      FirestoreDocs.bills(_firestore, bill.houseId).doc(bill.id).update(doc),
+    );
+  }
+
+  @override
   Future<List<Bill>> getBills(String houseId) => _local.getBills(houseId);
 
   @override

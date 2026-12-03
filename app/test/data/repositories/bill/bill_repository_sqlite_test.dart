@@ -105,7 +105,72 @@ void main() {
     });
   });
 
+  group('updateBill', () {
+    test('saves the new details and splits the amount again', () async {
+      await repository.addBill(bill('b1'), members);
+      await repository.addBill(bill('b2'), members);
+
+      final newDate = DateTime.utc(2026, 12, 5);
+      await repository.updateBill(
+        bill('b1', amountKurus: 5001, dueDate: newDate),
+        ['ayse', 'samet'],
+      );
+
+      final saved = (await repository.getBills('h1')).last;
+      expect(saved.id, 'b1');
+      expect(saved.amountKurus, 5001);
+      expect(saved.dueDate, newDate);
+      final shares = await repository.getShares('b1');
+      expect(shares.map((s) => s.memberId), ['ayse', 'samet']);
+      expect(shares.map((s) => s.amountKurus), [2501, 2500]);
+      expect((await repository.getShares('b2')).length, 3);
+    });
+
+    test('does not change a bill that is already paid', () async {
+      await repository.addBill(bill('b1'), members);
+      await repository.markBillPaid('b1', 'mehmet');
+
+      // The form still has the old, unpaid bill.
+      final update = repository.updateBill(bill('b1', amountKurus: 1), [
+        'ayse',
+      ]);
+
+      await expectLater(update, throwsStateError);
+      final saved = (await repository.getBills('h1')).single;
+      expect(saved.amountKurus, 10000);
+      expect(saved.paidBy, 'mehmet');
+      expect((await repository.getShares('b1')).length, 3);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('keeps the old bill if a new share cannot be saved', () async {
+      await repository.addBill(bill('b1'), members);
+
+      final update = repository.updateBill(bill('b1', amountKurus: 1), [
+        'no-such-member',
+      ]);
+
+      await expectLater(update, throwsA(isA<DatabaseException>()));
+      expect((await repository.getBills('h1')).single.amountKurus, 10000);
+      expect((await repository.getShares('b1')).length, 3);
+    });
+
+    test('rejects an empty member list', () async {
+      await repository.addBill(bill('b1'), members);
+      expect(() => repository.updateBill(bill('b1'), []), throwsArgumentError);
+    });
+  });
+
   group('reminders', () {
+    test('editing the bill schedules its reminder again', () async {
+      await repository.addBill(bill('b1'), members);
+      notifications.scheduled.clear();
+
+      await repository.updateBill(bill('b1'), members);
+
+      expect(notifications.scheduled, {'b1'});
+    });
+
     test('adding an unpaid bill schedules its reminder', () async {
       await repository.addBill(bill('b1'), members);
 

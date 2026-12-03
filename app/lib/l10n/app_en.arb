@@ -72,6 +72,7 @@
   "shareStatusWaiting": "Bill not paid yet",
   "iPaidBillButton": "I paid this bill",
   "iPaidShareButton": "I paid my share",
+  "editBillTitle": "Edit bill",
   "deleteBillTooltip": "Delete bill",
   "deleteBillTitle": "Delete this bill?",
   "deleteBillMessage": "The bill and its shares are deleted for good.",

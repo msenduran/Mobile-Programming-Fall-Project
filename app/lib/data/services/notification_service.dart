@@ -46,12 +46,17 @@ class NotificationService {
   /// Schedules the reminder of [bill] for 10:00 one day before its due date.
   ///
   /// Nothing is scheduled if the bill is already paid or that time has
-  /// already passed. Scheduling the same bill again replaces the old one.
+  /// already passed. Scheduling the same bill again replaces the old one, so
+  /// this is also called when the due date changes.
   Future<void> scheduleBillReminder(Bill bill) async {
     if (bill.isPaid) return;
 
     final when = reminderTime(bill.dueDate, location: tz.local);
-    if (!when.isAfter(tz.TZDateTime.now(tz.local))) return;
+    if (!when.isAfter(tz.TZDateTime.now(tz.local))) {
+      // The due date may have been moved earlier; drop the old reminder.
+      await cancelBillReminder(bill.id);
+      return;
+    }
 
     final texts = _texts();
     await _plugin.zonedSchedule(

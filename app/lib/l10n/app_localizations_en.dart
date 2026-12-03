@@ -236,6 +236,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iPaidShareButton => 'I paid my share';
 
   @override
+  String get editBillTitle => 'Edit bill';
+
+  @override
   String get deleteBillTooltip => 'Delete bill';
 
   @override
