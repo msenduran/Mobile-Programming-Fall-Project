@@ -143,6 +143,21 @@ void main() {
       expect(notifications.scheduled, isEmpty);
     });
 
+    test('does not change a bill when a share is already paid', () async {
+      await repository.addBill(bill('b1'), members);
+      await repository.markSharePaid('b1', 'mehmet');
+
+      final update = repository.updateBill(bill('b1', amountKurus: 1), [
+        'ayse',
+      ]);
+
+      await expectLater(update, throwsStateError);
+      expect((await repository.getBills('h1')).single.amountKurus, 10000);
+      final shares = await repository.getShares('b1');
+      expect(shares.length, 3);
+      expect(shares.where((s) => s.isPaid).single.memberId, 'mehmet');
+    });
+
     test('keeps the old bill if a new share cannot be saved', () async {
       await repository.addBill(bill('b1'), members);
 
@@ -200,6 +215,21 @@ void main() {
       expect(notifications.scheduled, {'b1'});
     });
 
+    test(
+      'the last share paid on an unpaid bill cancels the reminder',
+      () async {
+        await repository.addBill(bill('b1'), members);
+
+        for (final member in members) {
+          expect(notifications.scheduled, {'b1'});
+          await repository.markSharePaid('b1', member);
+        }
+
+        expect(notifications.scheduled, isEmpty);
+        expect((await repository.getBills('h1')).single.paidBy, isNull);
+      },
+    );
+
     test('deleting the bill cancels its reminder', () async {
       await repository.addBill(bill('b1'), members);
 
@@ -248,6 +278,21 @@ void main() {
     };
     expect(shares['mehmet']!.paidAt, now);
     expect(shares['samet']!.isPaid, isFalse);
+  });
+
+  test('markSharePaid works before anyone paid the whole bill', () async {
+    await repository.addBill(bill('b1'), members);
+
+    await repository.markSharePaid('b1', 'samet');
+
+    final saved = (await repository.getBills('h1')).single;
+    expect(saved.paidBy, isNull);
+    final shares = {
+      for (final s in await repository.getShares('b1')) s.memberId: s,
+    };
+    expect(shares['samet']!.paidAt, now);
+    expect(shares['ayse']!.isPaid, isFalse);
+    expect(shares['mehmet']!.isPaid, isFalse);
   });
 
   test('deleteBill deletes the bill and its shares', () async {

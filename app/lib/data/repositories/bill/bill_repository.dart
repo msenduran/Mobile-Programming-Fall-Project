@@ -14,10 +14,11 @@ abstract class BillRepository {
   /// Throws [ArgumentError] if [memberIds] is empty or has duplicates.
   Future<void> addBill(Bill bill, List<String> memberIds);
 
-  /// Saves the new details of a bill nobody has paid yet, and splits its
-  /// amount again between [memberIds].
+  /// Saves the new details of a bill nobody has paid yet (not the whole bill
+  /// and no share), and splits its amount again between [memberIds].
   ///
-  /// Throws [StateError] if the bill was paid or deleted in the meantime, and
+  /// Throws [StateError] if the bill or a share was paid, or the bill was
+  /// deleted, in the meantime, and
   /// [ArgumentError] if [memberIds] is empty or has duplicates.
   Future<void> updateBill(Bill bill, List<String> memberIds);
 
@@ -31,7 +32,8 @@ abstract class BillRepository {
   /// other members now owe their shares to them.
   Future<void> markBillPaid(String billId, String memberId);
 
-  /// [memberId] gave their share to the member who paid the bill.
+  /// [memberId] paid their own share: to the member who paid the bill, or,
+  /// if nobody paid it yet, straight to the landlord or the company.
   Future<void> markSharePaid(String billId, String memberId);
 
   /// Deletes the bill and its shares.

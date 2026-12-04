@@ -15,7 +15,7 @@ import 'bill_category_icon.dart';
 /// One bill: its amount, who paid it, and every member's share.
 ///
 /// Opened with the [Bill] as the route argument. The current member can mark
-/// the bill or their own share as paid here.
+/// the whole bill or only their own share as paid here.
 class BillDetailScreen extends StatelessWidget {
   const BillDetailScreen({super.key});
 
@@ -91,11 +91,13 @@ class _BillDetailView extends StatelessWidget {
           Text(l10n.billDueOn(formatDate(bill.dueDate, locale))),
           const SizedBox(height: 4),
           Text(
-            bill.paidBy == null
-                ? l10n.billUnpaid
-                : l10n.billPaidBy(session.memberName(bill.paidBy!)),
+            switch (bill.paidBy) {
+              final payer? => l10n.billPaidBy(session.memberName(payer)),
+              null when viewModel.isSettled => l10n.billAllSharesPaid,
+              null => l10n.billUnpaid,
+            },
             style: TextStyle(
-              color: bill.isPaid
+              color: viewModel.isSettled
                   ? theme.colorScheme.primary
                   : theme.colorScheme.onSurfaceVariant,
             ),
@@ -105,14 +107,26 @@ class _BillDetailView extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => viewModel.markBillPaid(me),
               icon: const Icon(Icons.payments),
-              label: Text(l10n.iPaidBillButton),
+              label: Text(
+                viewModel.isPartlyPaid
+                    ? l10n.iPaidRestButton
+                    : l10n.iPaidBillButton,
+              ),
             ),
+          if (viewModel.canPayBill && viewModel.canPayShare(me))
+            const SizedBox(height: 8),
           if (viewModel.canPayShare(me))
-            FilledButton.icon(
+            FilledButton.tonalIcon(
               onPressed: () => viewModel.markSharePaid(me),
               icon: const Icon(Icons.check),
               label: Text(l10n.iPaidShareButton),
             ),
+          // Both buttons at once only before anyone paid the whole bill;
+          // then say which one is which.
+          if (viewModel.canPayBill && viewModel.canPayShare(me)) ...[
+            const SizedBox(height: 8),
+            Text(l10n.billPayHint, style: theme.textTheme.bodySmall),
+          ],
           const SizedBox(height: 24),
           Text(l10n.billSharesSection, style: theme.textTheme.titleMedium),
           if (viewModel.isLoading)
@@ -181,8 +195,9 @@ class _ShareTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final name = context.watch<SessionViewModel>().memberName(share.memberId);
 
-    // The payer's own share counts as paid. Until someone pays the bill,
-    // nobody owes anything yet.
+    // The payer's own share counts as paid. A share can be paid before
+    // anyone pays the whole bill. Until someone does, nobody owes anything
+    // yet.
     final String status;
     final IconData icon;
     final Color color;
@@ -192,17 +207,17 @@ class _ShareTile extends StatelessWidget {
         Icons.verified,
         theme.colorScheme.primary,
       );
-    } else if (!bill.isPaid) {
-      (status, icon, color) = (
-        l10n.shareStatusWaiting,
-        Icons.schedule,
-        theme.colorScheme.onSurfaceVariant,
-      );
     } else if (share.isPaid) {
       (status, icon, color) = (
         l10n.shareStatusPaid,
         Icons.check_circle,
         theme.colorScheme.primary,
+      );
+    } else if (!bill.isPaid) {
+      (status, icon, color) = (
+        l10n.shareStatusWaiting,
+        Icons.schedule,
+        theme.colorScheme.onSurfaceVariant,
       );
     } else {
       (status, icon, color) = (

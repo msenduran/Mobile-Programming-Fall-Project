@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/bill/bill_repository.dart';
+import '../../../domain/bill_status.dart';
 import '../../../domain/models/bill.dart';
 import '../../../domain/models/bill_share.dart';
 
@@ -30,21 +31,32 @@ class BillDetailViewModel extends ChangeNotifier {
   BillShare? shareOf(String memberId) =>
       _shares.where((s) => s.memberId == memberId).firstOrNull;
 
-  /// True while "I paid this bill" can be pressed: nobody paid it yet.
-  bool get canPayBill => !_bill.isPaid;
+  /// True when nothing is left to pay: someone paid the whole bill, or
+  /// everyone paid their own share. See [isBillSettled].
+  bool get isSettled => isBillSettled(_bill, _shares);
 
-  /// True while the bill can be edited: nobody paid it yet. Also waits for
-  /// the shares, because the form needs to know who splits the bill.
-  bool get canEdit => !_isLoading && !_bill.isPaid;
+  /// True if nobody paid the whole bill yet, but some members already paid
+  /// their own share. "I paid this bill" then means "I paid the rest".
+  bool get isPartlyPaid => !_bill.isPaid && _shares.any((s) => s.isPaid);
 
-  /// True if [memberId] can press "I paid my share": someone else paid the
-  /// bill and this member still owes their share.
+  /// True while "I paid this bill" can be pressed: the bill is not settled.
+  /// Waits for the shares, to know whether everyone already paid.
+  bool get canPayBill => !_isLoading && !isSettled;
+
+  /// True while the bill can be edited: nobody paid anything yet, not the
+  /// whole bill and not a share, because editing splits the amount again.
+  /// Also waits for the shares, because the form needs to know who splits
+  /// the bill.
+  bool get canEdit =>
+      !_isLoading && !_bill.isPaid && !_shares.any((s) => s.isPaid);
+
+  /// True if [memberId] can press "I paid my share": they split this bill
+  /// and haven't paid their share yet. Before anyone paid the whole bill it
+  /// means they paid the landlord or the company directly; after, that they
+  /// gave their share to the member who paid.
   bool canPayShare(String memberId) {
     final share = shareOf(memberId);
-    return _bill.isPaid &&
-        _bill.paidBy != memberId &&
-        share != null &&
-        !share.isPaid;
+    return share != null && !share.isPaid && _bill.paidBy != memberId;
   }
 
   Future<void> load() async {

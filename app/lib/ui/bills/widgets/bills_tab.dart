@@ -69,6 +69,7 @@ class _BillsView extends StatelessWidget {
           final bill = viewModel.bills[index];
           return BillListTile(
             bill: bill,
+            settled: viewModel.isSettled(bill),
             overdue: viewModel.isOverdue(bill),
             onTap: () => _openAndReload(context, Routes.billDetail, bill),
           );
@@ -89,16 +90,21 @@ class _BillsView extends StatelessWidget {
 
 /// One bill in the list: category icon, title, due date, amount and who
 /// paid it. Overdue bills are shown in the error colour.
+///
+/// [settled] is true when nothing is left to pay, also when nobody paid the
+/// whole bill but everyone paid their own share.
 class BillListTile extends StatelessWidget {
   const BillListTile({
     super.key,
     required this.bill,
     required this.overdue,
+    this.settled = false,
     this.onTap,
   });
 
   final Bill bill;
   final bool overdue;
+  final bool settled;
   final VoidCallback? onTap;
 
   @override
@@ -112,6 +118,9 @@ class BillListTile extends StatelessWidget {
     final Color statusColor;
     if (bill.paidBy case final payer?) {
       status = l10n.billPaidBy(session.memberName(payer));
+      statusColor = theme.colorScheme.primary;
+    } else if (settled) {
+      status = l10n.billAllSharesPaid;
       statusColor = theme.colorScheme.primary;
     } else if (overdue) {
       status = l10n.billOverdue;

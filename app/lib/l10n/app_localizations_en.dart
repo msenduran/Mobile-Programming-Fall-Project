@@ -356,4 +356,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get spendingEmptyMessage =>
       'Bills due in this month are added up here.';
+
+  @override
+  String get billAllSharesPaid => 'Everyone paid their share';
+
+  @override
+  String get iPaidRestButton => 'I paid the rest';
+
+  @override
+  String get billPayHint =>
+      'Paid the whole bill? Use the top button. Paid only your share? Use the one below.';
 }

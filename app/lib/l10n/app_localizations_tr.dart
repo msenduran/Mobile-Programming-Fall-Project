@@ -356,4 +356,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get spendingEmptyMessage =>
       'Son ödeme tarihi bu ayda olan faturalar burada toplanır.';
+
+  @override
+  String get billAllSharesPaid => 'Herkes payını ödedi';
+
+  @override
+  String get iPaidRestButton => 'Kalanını ben ödedim';
+
+  @override
+  String get billPayHint =>
+      'Faturanın tamamını sen ödediysen üstteki, sadece kendi payını ödediysen alttaki butona bas.';
 }

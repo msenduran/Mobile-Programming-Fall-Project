@@ -163,5 +163,8 @@
   },
   "spendingByCategory": "Kategorilere göre",
   "spendingEmptyTitle": "Bu ay fatura yok",
-  "spendingEmptyMessage": "Son ödeme tarihi bu ayda olan faturalar burada toplanır."
+  "spendingEmptyMessage": "Son ödeme tarihi bu ayda olan faturalar burada toplanır.",
+  "billAllSharesPaid": "Herkes payını ödedi",
+  "iPaidRestButton": "Kalanını ben ödedim",
+  "billPayHint": "Faturanın tamamını sen ödediysen üstteki, sadece kendi payını ödediysen alttaki butona bas."
 }

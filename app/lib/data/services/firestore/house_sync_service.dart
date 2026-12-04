@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../domain/bill_status.dart';
 import '../../../domain/models/house.dart';
 import '../../../domain/models/member.dart';
 import '../database/local_cache.dart';
@@ -130,7 +131,7 @@ class HouseSyncService {
       final (bill, shares) = FirestoreDocs.billFromDoc(doc.data());
       remoteIds.add(bill.id);
       await _cache.saveBill(bill, shares);
-      bill.isPaid
+      isBillSettled(bill, shares)
           ? await _notifications.cancelBillReminder(bill.id)
           : await _notifications.scheduleBillReminder(bill);
     }

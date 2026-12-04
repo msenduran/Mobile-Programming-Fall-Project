@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../../domain/bill_status.dart';
 import '../../../domain/models/bill.dart';
 import '../../../domain/models/bill_share.dart';
 import '../../../utils/money.dart';
@@ -11,7 +12,8 @@ import 'bill_repository.dart';
 /// [BillRepositoryFirebase] uses it for the local copy.
 ///
 /// It also keeps the due date reminders in sync: a reminder is scheduled when
-/// a bill is added or edited and cancelled when the bill is paid or deleted.
+/// a bill is added or edited and cancelled when the bill is paid (by one
+/// member, or share by share by everyone) or deleted.
 class BillRepositorySqlite implements BillRepository {
   /// [clock] is only given in tests, to control the time saved in `paid_at`.
   BillRepositorySqlite(
@@ -50,13 +52,16 @@ class BillRepositorySqlite implements BillRepository {
     final db = await _appDatabase.database;
 
     await db.transaction((txn) async {
-      // "paid_by IS NULL" makes sure a paid bill is never changed, even if a
-      // housemate paid it while the form was open.
+      // A bill is only changed while nobody has paid anything: not the whole
+      // bill (paid_by) and not a share, because the shares are split again.
+      // Checked here too, in case a housemate paid while the form was open.
       final updated = await txn.update(
         'bills',
         bill.toMap(),
-        where: 'id = ? AND paid_by IS NULL',
-        whereArgs: [bill.id],
+        where:
+            'id = ? AND paid_by IS NULL AND NOT EXISTS '
+            '(SELECT 1 FROM bill_shares WHERE bill_id = ? AND paid_at IS NOT NULL)',
+        whereArgs: [bill.id, bill.id],
       );
       if (updated == 0) throw StateError('Bill is paid or deleted');
 
@@ -145,10 +150,16 @@ class BillRepositorySqlite implements BillRepository {
     await _notifications.cancelBillReminder(billId);
   }
 
+  /// Works before and after someone paid the whole bill. If this was the
+  /// last unpaid share, the bill is settled and its reminder is cancelled.
   @override
   Future<void> markSharePaid(String billId, String memberId) async {
     final db = await _appDatabase.database;
     await _markShareAsPaid(db, billId, memberId);
+    final bill = await getBill(billId);
+    if (bill != null && isBillSettled(bill, await getShares(billId))) {
+      await _notifications.cancelBillReminder(billId);
+    }
   }
 
   /// Sets `paid_at` of one share to now. A share that is already paid keeps

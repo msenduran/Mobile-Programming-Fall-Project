@@ -106,5 +106,8 @@
   "spendingBillCount": "{count, plural, =1{1 bill} other{{count} bills}}",
   "spendingByCategory": "By category",
   "spendingEmptyTitle": "No bills this month",
-  "spendingEmptyMessage": "Bills due in this month are added up here."
+  "spendingEmptyMessage": "Bills due in this month are added up here.",
+  "billAllSharesPaid": "Everyone paid their share",
+  "iPaidRestButton": "I paid the rest",
+  "billPayHint": "Paid the whole bill? Use the top button. Paid only your share? Use the one below."
 }
