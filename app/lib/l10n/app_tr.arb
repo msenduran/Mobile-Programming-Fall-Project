@@ -139,5 +139,29 @@
   "offlineError": "Bunun için internet bağlantısı gerekli",
   "signOutButton": "Çıkış yap",
   "signOutMessage": "Bu telefondaki kopya silinir. Ev ve faturalar hesabında kalır, tekrar giriş yapınca geri gelir.",
-  "membersHint": "Ev arkadaşların bu davet koduyla kendi telefonlarından katılır."
+  "membersHint": "Ev arkadaşların bu davet koduyla kendi telefonlarından katılır.",
+  "spendingSummaryTitle": "Aylık harcama",
+  "spendingThisMonth": "Bu ay: {amount}",
+  "@spendingThisMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺1.250,50"
+      }
+    }
+  },
+  "spendingPreviousMonth": "Önceki ay",
+  "spendingNextMonth": "Sonraki ay",
+  "spendingMonthTotal": "Ayın toplamı",
+  "spendingBillCount": "{count, plural, =1{1 fatura} other{{count} fatura}}",
+  "@spendingBillCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spendingByCategory": "Kategorilere göre",
+  "spendingEmptyTitle": "Bu ay fatura yok",
+  "spendingEmptyMessage": "Son ödeme tarihi bu ayda olan faturalar burada toplanır."
 }

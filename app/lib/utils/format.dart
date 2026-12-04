@@ -104,6 +104,13 @@ int? parseKurus(String text) {
 String formatDate(DateTime utc, String locale) =>
     DateFormat('d MMM y', locale).format(utc.toLocal());
 
+/// Formats a month with its year, e.g. `Aralık 2026` in Turkish or
+/// `December 2026` in English. [month] is 1 for January.
+///
+/// Date names must be loaded, as for [formatDate].
+String formatMonth(int year, int month, String locale) =>
+    DateFormat.yMMMM(locale).format(DateTime(year, month));
+
 /// Formats the time of a chat message in the user's local time: only the
 /// hour for a message sent today (`14:05`), and the day too for an older one
 /// (`28 Eki 14:05`).

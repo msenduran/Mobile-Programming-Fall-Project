@@ -318,4 +318,42 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get membersHint =>
       'Ev arkadaşların bu davet koduyla kendi telefonlarından katılır.';
+
+  @override
+  String get spendingSummaryTitle => 'Aylık harcama';
+
+  @override
+  String spendingThisMonth(String amount) {
+    return 'Bu ay: $amount';
+  }
+
+  @override
+  String get spendingPreviousMonth => 'Önceki ay';
+
+  @override
+  String get spendingNextMonth => 'Sonraki ay';
+
+  @override
+  String get spendingMonthTotal => 'Ayın toplamı';
+
+  @override
+  String spendingBillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fatura',
+      one: '1 fatura',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spendingByCategory => 'Kategorilere göre';
+
+  @override
+  String get spendingEmptyTitle => 'Bu ay fatura yok';
+
+  @override
+  String get spendingEmptyMessage =>
+      'Son ödeme tarihi bu ayda olan faturalar burada toplanır.';
 }

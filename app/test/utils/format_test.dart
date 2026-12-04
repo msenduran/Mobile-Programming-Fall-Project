@@ -109,6 +109,18 @@ void main() {
     });
   });
 
+  group('formatMonth', () {
+    setUpAll(() async {
+      await initializeDateFormatting();
+    });
+
+    test('shows the month name and year', () {
+      expect(formatMonth(2026, 12, 'tr'), 'Aralık 2026');
+      expect(formatMonth(2026, 12, 'en'), 'December 2026');
+      expect(formatMonth(2027, 1, 'tr'), 'Ocak 2027');
+    });
+  });
+
   group('formatMessageTime', () {
     setUpAll(() async {
       await initializeDateFormatting();

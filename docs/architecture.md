@@ -23,6 +23,7 @@ flutter.dev, so everything here can be traced back to the course material.
 | Settings | `shared_preferences` | 5 | Current user, language and other small values. |
 | Networking | `http`, hand-written `fromJson` / `toJson` | 5 | No code generation, so every line can be explained. |
 | Reminders | `flutter_local_notifications` + `timezone` | – | The most used local notification package; it can schedule a notification for a date even when the app is closed. `timezone` gives the 10:00 Istanbul time. We use 22.x because 23.0 had just come out. Inexact scheduling, so no "alarms & reminders" permission is needed. |
+| Charts | `fl_chart` | – | Bar chart on the monthly spending screen. The most used chart package for Flutter; charts are plain widgets, no web view. |
 | Remote backend | Firebase (Auth, Firestore) | 7 | Phase 2, for sync and chat. |
 
 **Not used on purpose:** `go_router`, `freezed`, `json_serializable`, BLoC, Riverpod. They are good
@@ -69,6 +70,7 @@ app/
 │   │   └── dependencies.dart     # which repository implementations are used
 │   ├── domain/
 │   │   ├── debt_calculator.dart  # calculateDebts: who owes whom (pure function, no database)
+│   │   ├── spending_calculator.dart  # calculateMonthlySpending: total per month and category
 │   │   └── models/               # house.dart, member.dart, bill.dart, bill_share.dart, debt.dart, message.dart
 │   ├── data/
 │   │   ├── repositories/
