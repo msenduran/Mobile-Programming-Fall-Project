@@ -38,8 +38,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatEmptyTitle => 'House chat';
 
   @override
-  String get chatEmptyMessage =>
-      'You will be able to message your housemates here.';
+  String get chatEmptyMessage => 'Write the first message to your housemates.';
+
+  @override
+  String get chatInputHint => 'Write a message';
+
+  @override
+  String get chatSendTooltip => 'Send';
+
+  @override
+  String get chatLoadErrorTitle => 'Messages could not be loaded';
+
+  @override
+  String get chatLoadErrorMessage => 'Please try again in a moment.';
 
   @override
   String billReminderTitle(String title) {

@@ -69,12 +69,12 @@ app/
 │   │   └── dependencies.dart     # which repository implementations are used
 │   ├── domain/
 │   │   ├── debt_calculator.dart  # calculateDebts: who owes whom (pure function, no database)
-│   │   └── models/               # house.dart, member.dart, bill.dart, bill_share.dart, debt.dart (message.dart in phase 2)
+│   │   └── models/               # house.dart, member.dart, bill.dart, bill_share.dart, debt.dart, message.dart
 │   ├── data/
 │   │   ├── repositories/
 │   │   │   ├── house/            # house_repository.dart, house_repository_sqlite.dart
 │   │   │   ├── bill/             # bill_repository.dart, bill_repository_sqlite.dart
-│   │   │   └── chat/             # chat_repository.dart (+ _firebase in phase 2)
+│   │   │   └── chat/             # chat_repository.dart, chat_repository_firebase.dart
 │   │   └── services/
 │   │       ├── database/
 │   │       │   └── app_database.dart   # opens SQLite, creates tables, migrations
@@ -152,7 +152,11 @@ Tables (database version 1, defined in `app_database.dart`):
 | `members` | `id`, `house_id`, `name`, `created_at` | `Member` |
 | `bills` | `id`, `house_id`, `title`, `category`, `amount_kurus`, `due_date`, `paid_by` (null = not paid yet), `created_by`, `created_at` | `Bill` |
 | `bill_shares` | `bill_id` + `member_id` (primary key), `amount_kurus`, `paid_at` (null = still owes) | `BillShare` |
-| `messages` | `id`, `house_id`, `member_id`, `text`, `sent_at` (phase 2) | – |
+
+Chat messages are not in SQLite. They are only in Firestore, at
+`houses/{houseId}/messages/{id}` with the fields `id`, `house_id`, `member_id`, `text`, `sent_at`
+(model `Message`). Firestore keeps its own copy on the phone, so the last messages are shown
+offline too.
 
 How a bill is paid: one member pays the whole bill and becomes `paid_by`. Every other member then
 owes their share to that member until their `bill_shares.paid_at` is set. The payer's own share

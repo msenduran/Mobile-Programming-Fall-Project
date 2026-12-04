@@ -109,6 +109,32 @@ void main() {
     });
   });
 
+  group('formatMessageTime', () {
+    setUpAll(() async {
+      await initializeDateFormatting();
+    });
+
+    // Times are made in local time, so the tests work in every time zone.
+    final now = DateTime(2026, 12, 3, 20, 0);
+
+    test('shows only the time for a message sent today', () {
+      final sent = DateTime(2026, 12, 3, 14, 5).toUtc();
+      expect(formatMessageTime(sent, 'tr', now: now), '14:05');
+      expect(formatMessageTime(sent, 'en', now: now), '14:05');
+    });
+
+    test('shows the day too for an older message', () {
+      final sent = DateTime(2026, 11, 28, 9, 7).toUtc();
+      expect(formatMessageTime(sent, 'tr', now: now), '28 Kas 09:07');
+      expect(formatMessageTime(sent, 'en', now: now), '28 Nov 09:07');
+    });
+
+    test('a message from yesterday evening is not today', () {
+      final sent = DateTime(2026, 12, 2, 23, 59).toUtc();
+      expect(formatMessageTime(sent, 'tr', now: now), '2 Ara 23:59');
+    });
+  });
+
   group('billCategoryName', () {
     test('gives a Turkish name for every category', () {
       final tr = lookupAppLocalizations(const Locale('tr'));

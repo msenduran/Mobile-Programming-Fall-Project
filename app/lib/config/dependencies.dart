@@ -8,6 +8,8 @@ import '../data/repositories/auth/auth_repository_firebase.dart';
 import '../data/repositories/bill/bill_repository.dart';
 import '../data/repositories/bill/bill_repository_firebase.dart';
 import '../data/repositories/bill/bill_repository_sqlite.dart';
+import '../data/repositories/chat/chat_repository.dart';
+import '../data/repositories/chat/chat_repository_firebase.dart';
 import '../data/repositories/house/house_repository.dart';
 import '../data/repositories/house/house_repository_firebase.dart';
 import '../data/repositories/house/house_repository_sqlite.dart';
@@ -62,6 +64,9 @@ List<SingleChildWidget> providers(NotificationService notificationService) => [
       ),
       context.read<HouseSyncService>(),
     ),
+  ),
+  Provider<ChatRepository>(
+    create: (_) => ChatRepositoryFirebase(FirebaseFirestore.instance),
   ),
   // App state: who is signed in and their house, used by every screen.
   ChangeNotifierProvider<SessionViewModel>(

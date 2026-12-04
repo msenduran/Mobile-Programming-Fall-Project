@@ -3,6 +3,7 @@ import 'package:ogrenci_evim/domain/models/bill.dart';
 import 'package:ogrenci_evim/domain/models/bill_share.dart';
 import 'package:ogrenci_evim/domain/models/house.dart';
 import 'package:ogrenci_evim/domain/models/member.dart';
+import 'package:ogrenci_evim/domain/models/message.dart';
 
 // Each model must come back unchanged after toMap -> fromMap, otherwise data
 // would change when it goes through the database.
@@ -65,5 +66,21 @@ void main() {
 
     expect(BillShare.fromMap(unpaid.toMap()).isPaid, isFalse);
     expect(BillShare.fromMap(paid.toMap()).paidAt, createdAt);
+  });
+
+  test('Message survives a Firestore round trip', () {
+    final message = Message(
+      id: 'msg1',
+      houseId: 'h1',
+      memberId: 'm1',
+      text: 'Faturayı ödedim 👍',
+      sentAt: createdAt,
+    );
+    final map = message.toMap();
+    final copy = Message.fromMap(map);
+
+    expect(map['sent_at'], createdAt.millisecondsSinceEpoch);
+    expect(copy.sentAt, createdAt);
+    expect(copy.toMap(), map);
   });
 }

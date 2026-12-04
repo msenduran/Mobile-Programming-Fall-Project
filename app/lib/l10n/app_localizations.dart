@@ -155,8 +155,32 @@ abstract class AppLocalizations {
   /// No description provided for @chatEmptyMessage.
   ///
   /// In tr, this message translates to:
-  /// **'Ev arkadaşlarınla burada yazışabileceksin.'**
+  /// **'Ev arkadaşlarına ilk mesajı sen yaz.'**
   String get chatEmptyMessage;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj yaz'**
+  String get chatInputHint;
+
+  /// No description provided for @chatSendTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get chatSendTooltip;
+
+  /// No description provided for @chatLoadErrorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlar yüklenemedi'**
+  String get chatLoadErrorTitle;
+
+  /// No description provided for @chatLoadErrorMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biraz sonra tekrar dene.'**
+  String get chatLoadErrorMessage;
 
   /// Notification title one day before a bill is due
   ///

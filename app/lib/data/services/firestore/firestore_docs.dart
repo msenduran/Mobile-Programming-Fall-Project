@@ -10,6 +10,7 @@ import '../../../domain/models/bill_share.dart';
 /// houses/{houseId}                  name, invite_code, created_at, member_uids
 /// houses/{houseId}/members/{id}     same fields as the members table
 /// houses/{houseId}/bills/{id}       same fields as the bills table + shares
+/// houses/{houseId}/messages/{id}    chat messages (Message.toMap)
 /// inviteCodes/{code}                house_id (to find a house by its code)
 /// ```
 ///
@@ -30,6 +31,11 @@ abstract final class FirestoreDocs {
     FirebaseFirestore db,
     String houseId,
   ) => house(db, houseId).collection('bills');
+
+  static CollectionReference<Map<String, dynamic>> messages(
+    FirebaseFirestore db,
+    String houseId,
+  ) => house(db, houseId).collection('messages');
 
   static DocumentReference<Map<String, dynamic>> inviteCode(
     FirebaseFirestore db,

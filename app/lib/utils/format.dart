@@ -104,6 +104,22 @@ int? parseKurus(String text) {
 String formatDate(DateTime utc, String locale) =>
     DateFormat('d MMM y', locale).format(utc.toLocal());
 
+/// Formats the time of a chat message in the user's local time: only the
+/// hour for a message sent today (`14:05`), and the day too for an older one
+/// (`28 Eki 14:05`).
+///
+/// [now] is only given in tests. Date names must be loaded, as for
+/// [formatDate].
+String formatMessageTime(DateTime utc, String locale, {DateTime? now}) {
+  final local = utc.toLocal();
+  final today = (now ?? DateTime.now()).toLocal();
+  final sameDay =
+      local.year == today.year &&
+      local.month == today.month &&
+      local.day == today.day;
+  return DateFormat(sameDay ? 'HH:mm' : 'd MMM HH:mm', locale).format(local);
+}
+
 /// The name of [category] in the user's language, e.g. `Elektrik` for
 /// [BillCategory.electricity] in Turkish.
 ///

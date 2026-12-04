@@ -9,7 +9,11 @@
   "balancesEmptyTitle": "Borç yok",
   "balancesEmptyMessage": "Kimin kime ne kadar borcu olduğu burada görünecek.",
   "chatEmptyTitle": "Ev sohbeti",
-  "chatEmptyMessage": "Ev arkadaşlarınla burada yazışabileceksin.",
+  "chatEmptyMessage": "Ev arkadaşlarına ilk mesajı sen yaz.",
+  "chatInputHint": "Mesaj yaz",
+  "chatSendTooltip": "Gönder",
+  "chatLoadErrorTitle": "Mesajlar yüklenemedi",
+  "chatLoadErrorMessage": "Biraz sonra tekrar dene.",
   "billReminderTitle": "Yarın son gün: {title}",
   "@billReminderTitle": {
     "description": "Notification title one day before a bill is due",

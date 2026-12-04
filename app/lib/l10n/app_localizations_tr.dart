@@ -39,7 +39,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatEmptyTitle => 'Ev sohbeti';
 
   @override
-  String get chatEmptyMessage => 'Ev arkadaşlarınla burada yazışabileceksin.';
+  String get chatEmptyMessage => 'Ev arkadaşlarına ilk mesajı sen yaz.';
+
+  @override
+  String get chatInputHint => 'Mesaj yaz';
+
+  @override
+  String get chatSendTooltip => 'Gönder';
+
+  @override
+  String get chatLoadErrorTitle => 'Mesajlar yüklenemedi';
+
+  @override
+  String get chatLoadErrorMessage => 'Biraz sonra tekrar dene.';
 
   @override
   String billReminderTitle(String title) {
