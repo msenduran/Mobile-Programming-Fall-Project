@@ -318,4 +318,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get membersHint =>
       'Your housemates join from their own phones with this invite code.';
+
+  @override
+  String get spendingSummaryTitle => 'Monthly spending';
+
+  @override
+  String spendingThisMonth(String amount) {
+    return 'This month: $amount';
+  }
+
+  @override
+  String get spendingPreviousMonth => 'Previous month';
+
+  @override
+  String get spendingNextMonth => 'Next month';
+
+  @override
+  String get spendingMonthTotal => 'Total for the month';
+
+  @override
+  String spendingBillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spendingByCategory => 'By category';
+
+  @override
+  String get spendingEmptyTitle => 'No bills this month';
+
+  @override
+  String get spendingEmptyMessage =>
+      'Bills due in this month are added up here.';
 }

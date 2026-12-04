@@ -685,6 +685,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Ev arkadaşların bu davet koduyla kendi telefonlarından katılır.'**
   String get membersHint;
+
+  /// No description provided for @spendingSummaryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık harcama'**
+  String get spendingSummaryTitle;
+
+  /// No description provided for @spendingThisMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ay: {amount}'**
+  String spendingThisMonth(String amount);
+
+  /// No description provided for @spendingPreviousMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ay'**
+  String get spendingPreviousMonth;
+
+  /// No description provided for @spendingNextMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ay'**
+  String get spendingNextMonth;
+
+  /// No description provided for @spendingMonthTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayın toplamı'**
+  String get spendingMonthTotal;
+
+  /// No description provided for @spendingBillCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 fatura} other{{count} fatura}}'**
+  String spendingBillCount(int count);
+
+  /// No description provided for @spendingByCategory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategorilere göre'**
+  String get spendingByCategory;
+
+  /// No description provided for @spendingEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ay fatura yok'**
+  String get spendingEmptyTitle;
+
+  /// No description provided for @spendingEmptyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son ödeme tarihi bu ayda olan faturalar burada toplanır.'**
+  String get spendingEmptyMessage;
 }
 
 class _AppLocalizationsDelegate

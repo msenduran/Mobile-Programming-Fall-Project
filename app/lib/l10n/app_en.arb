@@ -97,5 +97,14 @@
   "offlineError": "This needs an internet connection",
   "signOutButton": "Sign out",
   "signOutMessage": "The copy on this phone is deleted. The house and bills stay with your account and come back when you sign in again.",
-  "membersHint": "Your housemates join from their own phones with this invite code."
+  "membersHint": "Your housemates join from their own phones with this invite code.",
+  "spendingSummaryTitle": "Monthly spending",
+  "spendingThisMonth": "This month: {amount}",
+  "spendingPreviousMonth": "Previous month",
+  "spendingNextMonth": "Next month",
+  "spendingMonthTotal": "Total for the month",
+  "spendingBillCount": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "spendingByCategory": "By category",
+  "spendingEmptyTitle": "No bills this month",
+  "spendingEmptyMessage": "Bills due in this month are added up here."
 }

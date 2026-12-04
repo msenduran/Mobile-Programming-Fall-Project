@@ -3,13 +3,15 @@ import 'package:provider/provider.dart';
 
 import '../../../data/repositories/bill/bill_repository.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../routing/routes.dart';
 import '../../../utils/format.dart';
 import '../../core/empty_state.dart';
 import '../../core/session_view_model.dart';
 import '../view_models/balances_view_model.dart';
 
-/// The Balances tab on the home screen: the current member's totals on top,
-/// then every debt in the house.
+/// The Balances tab on the home screen: a card that opens the monthly
+/// spending summary, the current member's totals, then every debt in the
+/// house.
 ///
 /// Like the Bills tab, it makes its own ViewModel, so the debts are
 /// calculated again each time the tab is opened.
@@ -44,11 +46,21 @@ class _BalancesView extends StatelessWidget {
     if (viewModel.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+
+    final spendingCard = _SpendingSummaryCard(
+      thisMonth: formatKurus(viewModel.thisMonthKurus, locale),
+    );
     if (viewModel.debts.isEmpty) {
-      return EmptyState(
-        icon: Icons.account_balance_wallet_outlined,
-        title: l10n.balancesEmptyTitle,
-        message: l10n.balancesEmptyMessage,
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          spendingCard,
+          EmptyState(
+            icon: Icons.account_balance_wallet_outlined,
+            title: l10n.balancesEmptyTitle,
+            message: l10n.balancesEmptyMessage,
+          ),
+        ],
       );
     }
 
@@ -60,6 +72,8 @@ class _BalancesView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        spendingCard,
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -102,6 +116,29 @@ class _BalancesView extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Opens the monthly spending screen and shows this month's total.
+class _SpendingSummaryCard extends StatelessWidget {
+  const _SpendingSummaryCard({required this.thisMonth});
+
+  final String thisMonth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: const Icon(Icons.bar_chart),
+        title: Text(l10n.spendingSummaryTitle),
+        subtitle: Text(l10n.spendingThisMonth(thisMonth)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.pushNamed(context, Routes.spendingSummary),
+      ),
     );
   }
 }

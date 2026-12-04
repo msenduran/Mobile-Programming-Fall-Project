@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/balances/widgets/spending_summary_screen.dart';
 import '../ui/bills/widgets/add_bill_screen.dart';
 import '../ui/bills/widgets/bill_detail_screen.dart';
 import '../ui/home/widgets/root_screen.dart';
@@ -23,6 +24,9 @@ abstract final class Routes {
   /// Needs the `Bill` to show as the route argument.
   static const billDetail = '/bills/detail';
 
+  /// Monthly spending summary with a chart, opened from the Balances tab.
+  static const spendingSummary = '/balances/spending';
+
   static final Map<String, WidgetBuilder> table = {
     home: (context) => const RootScreen(),
     createHouse: (context) => const CreateHouseScreen(),
@@ -30,5 +34,6 @@ abstract final class Routes {
     settings: (context) => const SettingsScreen(),
     addBill: (context) => const AddBillScreen(),
     billDetail: (context) => const BillDetailScreen(),
+    spendingSummary: (context) => const SpendingSummaryScreen(),
   };
 }
