@@ -62,6 +62,9 @@ class _AddBillFormState extends State<_AddBillForm> {
   /// Ids of the members who split the bill. Everyone is selected at first.
   late final Set<String> _memberIds;
 
+  /// True if the bill comes back every month (rent, internet...).
+  bool _repeatMonthly = false;
+
   /// False: the bill is split evenly. True: every selected member's amount
   /// is typed in, e.g. when the bigger room pays more rent.
   bool _customSplit = false;
@@ -89,6 +92,7 @@ class _AddBillFormState extends State<_AddBillForm> {
     _title.text = bill.title;
     _category = bill.category;
     _dueDay = DateUtils.dateOnly(bill.dueDate.toLocal());
+    _repeatMonthly = bill.repeatsMonthly;
     _memberIds = {for (final share in edited.shares) share.memberId};
     // If the shares are not what an even split gives, the bill was split
     // with custom amounts; they are filled in by didChangeDependencies.
@@ -187,6 +191,7 @@ class _AddBillFormState extends State<_AddBillForm> {
         memberIds: ids,
         // The form checked that they add up to the bill.
         amountsKurus: _customSplit ? _typedShareAmounts(ids) : null,
+        repeatMonthly: _repeatMonthly,
       );
       if (mounted) Navigator.pop(context);
     } catch (_) {
@@ -337,6 +342,14 @@ class _AddBillFormState extends State<_AddBillForm> {
               title: Text(l10n.billDueDateLabel),
               subtitle: Text(formatDate(_dueDay.toUtc(), locale)),
               onTap: _pickDueDay,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.repeat),
+              title: Text(l10n.repeatMonthlyLabel),
+              subtitle: Text(l10n.repeatMonthlyHint),
+              value: _repeatMonthly,
+              onChanged: (value) => setState(() => _repeatMonthly = value),
             ),
             const SizedBox(height: 8),
             // FormField so "nobody selected" is shown like the other errors.

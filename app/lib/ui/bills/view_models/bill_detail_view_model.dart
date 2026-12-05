@@ -81,6 +81,12 @@ class BillDetailViewModel extends ChangeNotifier {
 
   Future<void> delete() => _repository.deleteBill(_bill.id);
 
+  /// The bill no longer comes back every month.
+  Future<void> stopRepeating() async {
+    await _repository.stopRepeating(_bill.id);
+    await load();
+  }
+
   bool _disposed = false;
 
   /// A load can still finish after the screen was closed; don't notify then.

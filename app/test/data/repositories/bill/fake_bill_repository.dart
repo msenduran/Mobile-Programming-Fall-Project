@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ogrenci_evim/data/repositories/bill/bill_repository.dart';
 import 'package:ogrenci_evim/domain/models/bill.dart';
 import 'package:ogrenci_evim/domain/models/bill_share.dart';
+import 'package:ogrenci_evim/domain/monthly_repeat.dart';
 import 'package:ogrenci_evim/utils/money.dart';
 
 /// A [BillRepository] that keeps everything in memory, for ViewModel and
@@ -12,6 +13,9 @@ class FakeBillRepository implements BillRepository {
   final shares = <BillShare>[];
 
   static final _paidAt = DateTime.utc(2026, 11, 20);
+
+  /// "Now" for [createMonthlyCopies]; tests can change it.
+  DateTime Function() clock = DateTime.now;
   final _changes = StreamController<void>.broadcast();
 
   @override
@@ -83,6 +87,7 @@ class FakeBillRepository implements BillRepository {
       createdBy: old.createdBy,
       createdAt: old.createdAt,
       paidBy: memberId,
+      repeatDay: old.repeatDay,
     );
     await markSharePaid(billId, memberId);
   }
@@ -107,6 +112,44 @@ class FakeBillRepository implements BillRepository {
     bills.removeWhere((b) => b.id == billId);
     shares.removeWhere((s) => s.billId == billId);
   }
+
+  @override
+  Future<void> createMonthlyCopies(String houseId) async {
+    final houseBills = bills.where((b) => b.houseId == houseId).toList();
+    for (final (:from, :next) in monthlyRepeatsDue(houseBills, clock())) {
+      if (next != null) {
+        final fromShares = shares.where((s) => s.billId == from.id).toList();
+        bills.add(next);
+        shares.addAll([
+          for (final share in fromShares)
+            BillShare(
+              billId: next.id,
+              memberId: share.memberId,
+              amountKurus: share.amountKurus,
+            ),
+        ]);
+      }
+      await stopRepeating(from.id);
+    }
+  }
+
+  @override
+  Future<void> stopRepeating(String billId) async {
+    final index = bills.indexWhere((b) => b.id == billId);
+    if (index < 0) return;
+    final old = bills[index];
+    bills[index] = Bill(
+      id: old.id,
+      houseId: old.houseId,
+      title: old.title,
+      category: old.category,
+      amountKurus: old.amountKurus,
+      dueDate: old.dueDate,
+      createdBy: old.createdBy,
+      createdAt: old.createdAt,
+      paidBy: old.paidBy,
+    );
+  }
 }
 
 /// A bill for tests; only the fields a test cares about need to be given.
@@ -118,6 +161,7 @@ Bill testBill({
   int amountKurus = 30000,
   DateTime? dueDate,
   String? paidBy,
+  int? repeatDay,
 }) => Bill(
   id: id,
   houseId: houseId,
@@ -128,4 +172,5 @@ Bill testBill({
   createdBy: 'm1',
   createdAt: DateTime.utc(2026, 11, 1),
   paidBy: paidBy,
+  repeatDay: repeatDay,
 );

@@ -89,6 +89,18 @@ class _BillDetailView extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(l10n.billDueOn(formatDate(bill.dueDate, locale))),
+          if (bill.repeatDay case final day?)
+            Row(
+              children: [
+                Icon(Icons.repeat, size: 18, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Expanded(child: Text(l10n.billRepeatsMonthly(day))),
+                TextButton(
+                  onPressed: () => _stopRepeating(context),
+                  child: Text(l10n.stopRepeatingButton),
+                ),
+              ],
+            ),
           const SizedBox(height: 4),
           Text(
             switch (bill.paidBy) {
@@ -149,6 +161,29 @@ class _BillDetailView extends StatelessWidget {
     );
     await Navigator.pushNamed(context, Routes.addBill, arguments: arguments);
     await viewModel.load();
+  }
+
+  Future<void> _stopRepeating(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.stopRepeatingTitle),
+        content: Text(l10n.stopRepeatingMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.stopRepeatingButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await context.read<BillDetailViewModel>().stopRepeating();
   }
 
   Future<void> _delete(BuildContext context) async {

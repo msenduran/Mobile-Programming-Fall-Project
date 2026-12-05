@@ -182,6 +182,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get billDueDateLabel => 'Son ödeme tarihi';
 
   @override
+  String get repeatMonthlyLabel => 'Her ay tekrarla';
+
+  @override
+  String get repeatMonthlyHint =>
+      'Son ödeme günü geçince gelecek ayın faturası kendiliğinden eklenir';
+
+  @override
+  String billRepeatsMonthly(int day) {
+    return 'Her ayın $day. günü tekrarlanır';
+  }
+
+  @override
+  String get stopRepeatingButton => 'Durdur';
+
+  @override
+  String get stopRepeatingTitle => 'Tekrar durdurulsun mu?';
+
+  @override
+  String get stopRepeatingMessage =>
+      'Bu fatura gelecek aylarda artık kendiliğinden eklenmez. Daha önce eklenen faturalar kalır.';
+
+  @override
   String get billSharedByLabel => 'Kimler paylaşıyor';
 
   @override
@@ -334,6 +356,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get signOutButton => 'Çıkış yap';
+
+  @override
+  String get leaveHouseButton => 'Evden ayrıl';
+
+  @override
+  String get leaveHouseTitle => 'Evden ayrılınsın mı?';
+
+  @override
+  String leaveHouseMessage(String house) {
+    return '$house evinden ayrılırsın ve ev bu telefondan silinir. Eski faturalarda adın görünmeye devam eder. Davet koduyla tekrar katılabilirsin.';
+  }
+
+  @override
+  String get cannotLeaveTitle => 'Henüz ayrılamazsın';
+
+  @override
+  String get cannotLeaveIntro =>
+      'Ayrılmadan önce bunların kapanması gerekiyor:';
+
+  @override
+  String cannotLeaveOwes(String amount) {
+    return 'Ev arkadaşlarına $amount borcun var';
+  }
+
+  @override
+  String cannotLeaveOwed(String amount) {
+    return 'Ev arkadaşlarının sana $amount borcu var';
+  }
+
+  @override
+  String cannotLeaveUnpaid(int count) {
+    return '$count ödenmemiş faturada payın var';
+  }
+
+  @override
+  String cannotLeaveMonthly(int count) {
+    return '$count aylık faturada payın var: önce tekrarını durdur';
+  }
+
+  @override
+  String get okButton => 'Tamam';
 
   @override
   String get signOutMessage =>

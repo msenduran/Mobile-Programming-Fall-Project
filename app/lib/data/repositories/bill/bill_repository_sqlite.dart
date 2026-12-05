@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../domain/bill_status.dart';
 import '../../../domain/models/bill.dart';
 import '../../../domain/models/bill_share.dart';
+import '../../../domain/monthly_repeat.dart';
 import '../../../utils/money.dart';
 import '../../services/database/app_database.dart';
 import '../../services/notification_service.dart';
@@ -202,6 +203,78 @@ class BillRepositorySqlite implements BillRepository {
     // Its shares are deleted by ON DELETE CASCADE (see app_database.dart).
     await db.delete('bills', where: 'id = ?', whereArgs: [billId]);
     await _notifications.cancelBillReminder(billId);
+  }
+
+  /// Also returns what was done, so [BillRepositoryFirebase] can send the
+  /// same changes to Firestore.
+  @override
+  Future<List<MonthlyRepeat>> createMonthlyCopies(String houseId) async {
+    final repeats = monthlyRepeatsDue(await getBills(houseId), _clock());
+    if (repeats.isEmpty) return repeats;
+
+    final db = await _appDatabase.database;
+    final created = <Bill>[];
+    await db.transaction((txn) async {
+      for (final (:from, :next) in repeats) {
+        // Skipped if this phone already made it, e.g. when the bills were
+        // loaded twice at the same time.
+        if (next != null && !await _billExists(txn, next.id)) {
+          await txn.insert('bills', next.toMap());
+          // Split like the bill it comes from (equally or not). Read in the
+          // transaction: [from] can be a copy made a moment ago.
+          final shares = await txn.query(
+            'bill_shares',
+            where: 'bill_id = ?',
+            whereArgs: [from.id],
+            orderBy: 'rowid',
+          );
+          for (final row in shares) {
+            final share = BillShare.fromMap(row);
+            await txn.insert(
+              'bill_shares',
+              BillShare(
+                billId: next.id,
+                memberId: share.memberId,
+                amountKurus: share.amountKurus,
+              ).toMap(),
+            );
+          }
+          created.add(next);
+        }
+        // Only the newest bill of a series repeats.
+        await txn.update(
+          'bills',
+          {'repeat_day': null},
+          where: 'id = ?',
+          whereArgs: [from.id],
+        );
+      }
+    });
+    for (final bill in created) {
+      await _notifications.scheduleBillReminder(bill);
+    }
+    return repeats;
+  }
+
+  Future<bool> _billExists(DatabaseExecutor db, String billId) async {
+    final rows = await db.query(
+      'bills',
+      columns: ['id'],
+      where: 'id = ?',
+      whereArgs: [billId],
+    );
+    return rows.isNotEmpty;
+  }
+
+  @override
+  Future<void> stopRepeating(String billId) async {
+    final db = await _appDatabase.database;
+    await db.update(
+      'bills',
+      {'repeat_day': null},
+      where: 'id = ?',
+      whereArgs: [billId],
+    );
   }
 
   // Everything is on this phone, so nothing changes elsewhere.

@@ -31,7 +31,12 @@ class BillsViewModel extends ChangeNotifier {
   List<Bill> get bills => _bills;
 
   /// Loads the bills again, e.g. after a bill was added or paid.
+  ///
+  /// First adds next month's copy of monthly bills whose due day has passed.
+  /// This runs when the app opens and after every sync, which is what we
+  /// want: the copy appears as soon as someone opens the app.
   Future<void> load() async {
+    await _repository.createMonthlyCopies(houseId);
     final bills = await _repository.getBills(houseId);
     // The shares are needed to see bills that everyone paid share by share.
     _sharesOfBill = {

@@ -1,16 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/repositories/bill/bill_repository.dart';
+import '../../../data/repositories/house/house_repository.dart';
+import '../../../domain/leave_check.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../utils/format.dart';
 import '../../core/session_view_model.dart';
 import '../../house/widgets/invite_code_card.dart';
+import '../view_models/leave_house_view_model.dart';
 
-/// The house, its invite code and members, and signing out.
+/// The house, its invite code and members, leaving the house and signing
+/// out.
 ///
 /// Each member uses their own phone, so housemates are not added here: they
 /// join from their phone with the invite code shown on this screen.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) => LeaveHouseViewModel(
+        context.read<BillRepository>(),
+        context.read<SessionViewModel>(),
+      ),
+      child: const _SettingsView(),
+    );
+  }
+}
+
+class _SettingsView extends StatelessWidget {
+  const _SettingsView();
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +78,12 @@ class SettingsScreen extends StatelessWidget {
             ),
           const Divider(height: 32),
           ListTile(
+            leading: const Icon(Icons.exit_to_app),
+            title: Text(l10n.leaveHouseButton),
+            enabled: !context.watch<LeaveHouseViewModel>().isBusy,
+            onTap: () => _leaveHouse(context),
+          ),
+          ListTile(
             leading: Icon(Icons.logout, color: theme.colorScheme.error),
             title: Text(
               l10n.signOutButton,
@@ -67,6 +94,55 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// First checks whether the member may leave. If not, says why; if so,
+  /// asks once more, because the house disappears from this phone.
+  Future<void> _leaveHouse(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final viewModel = context.read<LeaveHouseViewModel>();
+    final houseName = context.read<SessionViewModel>().house!.name;
+
+    final check = await viewModel.check();
+    if (!context.mounted) return;
+    if (!check.canLeave) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => _CannotLeaveDialog(check: check),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.leaveHouseTitle),
+        content: Text(l10n.leaveHouseMessage(houseName)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.leaveHouseButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      await viewModel.leave();
+      // The first route now shows the welcome screen.
+      navigator.popUntil((route) => route.isFirst);
+    } on OfflineException {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.offlineError)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.genericError)));
+    }
   }
 
   Future<void> _signOut(BuildContext context) async {
@@ -111,6 +187,51 @@ class _SectionTitle extends StatelessWidget {
           color: theme.colorScheme.primary,
         ),
       ),
+    );
+  }
+}
+
+/// Why the member can't leave yet: one line for everything that is still
+/// open.
+class _CannotLeaveDialog extends StatelessWidget {
+  const _CannotLeaveDialog({required this.check});
+
+  final LeaveCheck check;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final reasons = [
+      if (check.owesKurus > 0)
+        l10n.cannotLeaveOwes(formatKurus(check.owesKurus, locale)),
+      if (check.owedKurus > 0)
+        l10n.cannotLeaveOwed(formatKurus(check.owedKurus, locale)),
+      if (check.unpaidBills > 0) l10n.cannotLeaveUnpaid(check.unpaidBills),
+      if (check.monthlyBills > 0) l10n.cannotLeaveMonthly(check.monthlyBills),
+    ];
+
+    return AlertDialog(
+      title: Text(l10n.cannotLeaveTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.cannotLeaveIntro),
+          const SizedBox(height: 8),
+          for (final reason in reasons)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('• $reason'),
+            ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.okButton),
+        ),
+      ],
     );
   }
 }

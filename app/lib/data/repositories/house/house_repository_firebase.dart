@@ -122,7 +122,19 @@ class HouseRepositoryFirebase implements HouseRepository {
         .get(_fromServer);
     final Member member;
     if (existing.docs.isNotEmpty) {
-      member = Member.fromMap(existing.docs.first.data());
+      final old = Member.fromMap(existing.docs.first.data());
+      if (old.hasLeft) {
+        // Coming back after leaving: the same member, so old bills stay
+        // theirs.
+        await members.doc(old.id).update({'left_at': null});
+      }
+      member = Member(
+        id: old.id,
+        houseId: old.houseId,
+        name: old.name,
+        createdAt: old.createdAt,
+        userId: old.userId,
+      );
     } else {
       member = Member(
         id: newId(),
@@ -143,6 +155,31 @@ class HouseRepositoryFirebase implements HouseRepository {
 
   @override
   Future<List<Member>> getMembers(String houseId) => _local.getMembers(houseId);
+
+  /// Both writes go in one batch: the member gets `left_at`, and the user
+  /// is taken out of the house's `member_uids`, which is what the rules use
+  /// to decide who can read the house. The rules only let a user do this
+  /// for themselves (see firestore.rules).
+  @override
+  Future<void> leaveHouse(String houseId, String memberId) async {
+    final userId = _userId;
+    // A write without internet would wait in Firestore's queue; ask the
+    // server first, so the user gets an error instead.
+    await _offlineToException(
+      FirestoreDocs.house(_firestore, houseId).get(_fromServer),
+    );
+    final batch = _firestore.batch()
+      ..update(FirestoreDocs.members(_firestore, houseId).doc(memberId), {
+        'left_at': DateTime.now().toUtc().millisecondsSinceEpoch,
+      })
+      ..update(FirestoreDocs.house(_firestore, houseId), {
+        'member_uids': FieldValue.arrayRemove([userId]),
+      });
+    await _offlineToException(batch.commit());
+    // The user can't read the house any more: stop listening and delete
+    // the copy on this phone.
+    await stopSync();
+  }
 
   @override
   Future<String?> houseIdOfUser(String userId) async {

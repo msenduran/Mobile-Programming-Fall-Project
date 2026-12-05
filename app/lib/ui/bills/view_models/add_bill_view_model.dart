@@ -35,6 +35,9 @@ class AddBillViewModel extends ChangeNotifier {
   /// [amountsKurus] (one amount per member, in the same order) when the
   /// members pay different amounts.
   ///
+  /// If [repeatMonthly] is true, the bill comes back every month on the day
+  /// of [dueDay].
+  ///
   /// [dueDay] is the day picked in the date picker. It is saved as noon on
   /// that day in local time, so the day doesn't change when it is converted
   /// to UTC and back.
@@ -45,6 +48,7 @@ class AddBillViewModel extends ChangeNotifier {
     required DateTime dueDay,
     required List<String> memberIds,
     List<int>? amountsKurus,
+    bool repeatMonthly = false,
   }) async {
     _isSaving = true;
     notifyListeners();
@@ -59,6 +63,7 @@ class AddBillViewModel extends ChangeNotifier {
         dueDate: DateTime(dueDay.year, dueDay.month, dueDay.day, 12).toUtc(),
         createdBy: old?.createdBy ?? createdBy,
         createdAt: old?.createdAt ?? _clock().toUtc(),
+        repeatDay: repeatMonthly ? dueDay.day : null,
       );
       old == null
           ? await _repository.addBill(

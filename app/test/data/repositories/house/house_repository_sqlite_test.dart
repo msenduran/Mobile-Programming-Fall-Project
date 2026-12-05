@@ -103,4 +103,14 @@ void main() {
       expect((await repository.getMembers(house2.id)).length, 2);
     });
   });
+
+  test('leaveHouse keeps the member, marked as left', () async {
+    final (house, member) = await repository.createHouse('Avcılar Evi', 'Ayşe');
+
+    await repository.leaveHouse(house.id, member.id);
+
+    final members = await repository.getMembers(house.id);
+    expect(members.single.id, member.id);
+    expect(members.single.hasLeft, isTrue);
+  });
 }

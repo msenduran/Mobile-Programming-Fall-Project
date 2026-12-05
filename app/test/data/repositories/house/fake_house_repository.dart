@@ -48,7 +48,11 @@ class FakeHouseRepository implements HouseRepository {
     final existing = members
         .where((m) => m.houseId == house.id && m.userId == userId)
         .firstOrNull;
-    return existing ?? addMember(house.id, memberName, userId);
+    if (existing == null) return addMember(house.id, memberName, userId);
+    // Coming back after leaving.
+    final back = _withLeftAt(existing, null);
+    members[members.indexOf(existing)] = back;
+    return back;
   }
 
   @override
@@ -60,8 +64,39 @@ class FakeHouseRepository implements HouseRepository {
       members.where((m) => m.houseId == houseId).toList();
 
   @override
-  Future<String?> houseIdOfUser(String userId) async =>
-      members.where((m) => m.userId == userId).firstOrNull?.houseId;
+  Future<String?> houseIdOfUser(String userId) async => members
+      .where((m) => m.userId == userId && !m.hasLeft)
+      .firstOrNull
+      ?.houseId;
+
+  /// Houses the user can't see any more after leaving, like Firestore's
+  /// member_uids.
+  @override
+  Future<void> leaveHouse(String houseId, String memberId) async {
+    if (failLeaving) throw const OfflineException();
+    final index = members.indexWhere((m) => m.id == memberId);
+    members[index] = _withLeftAt(members[index], DateTime.utc(2026, 12, 5));
+    await stopSync();
+  }
+
+  /// Test helper: a housemate left the house on their own phone.
+  void leftElsewhere(String memberId) {
+    final index = members.indexWhere((m) => m.id == memberId);
+    members[index] = _withLeftAt(members[index], DateTime.utc(2026, 12, 5));
+    _changes.add(null);
+  }
+
+  /// Test helper: [leaveHouse] fails as if there were no internet.
+  bool failLeaving = false;
+
+  Member _withLeftAt(Member m, DateTime? leftAt) => Member(
+    id: m.id,
+    houseId: m.houseId,
+    name: m.name,
+    createdAt: m.createdAt,
+    userId: m.userId,
+    leftAt: leftAt,
+  );
 
   @override
   void startSync(String houseId) => syncing = houseId;

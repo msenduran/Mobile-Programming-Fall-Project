@@ -45,17 +45,20 @@ class SessionViewModel extends ChangeNotifier {
   /// The current house, or null if the user hasn't created or joined one.
   House? get house => _house;
 
-  /// Members of the current house, oldest first.
-  List<Member> get members => _members;
+  /// Members who live in the current house now, oldest first. Members who
+  /// left are not here, so they can't be added to new bills.
+  List<Member> get members => _members.where((m) => !m.hasLeft).toList();
 
   /// The member who is using the app: the one linked to the signed in user.
+  /// Null after they left the house.
   Member? get currentMember =>
-      _members.where((m) => m.userId == _userId).firstOrNull;
+      members.where((m) => m.userId == _userId).firstOrNull;
 
   bool get hasHouse => _house != null && currentMember != null;
 
-  /// The name of the member with [memberId], or `?` if they are not in the
-  /// house (should not happen, but a screen must never crash on it).
+  /// The name of the member with [memberId], also for members who left (old
+  /// bills still show them), or `?` if they are not in the house (should not
+  /// happen, but a screen must never crash on it).
   String memberName(String memberId) {
     for (final member in _members) {
       if (member.id == memberId) return member.name;
@@ -91,6 +94,22 @@ class SessionViewModel extends ChangeNotifier {
   Future<void> joinHouse(String inviteCode, String memberName) async {
     final member = await _houseRepository.joinHouse(inviteCode, memberName);
     await _open(member.houseId);
+  }
+
+  /// The current member leaves the house. The app then shows the welcome
+  /// screen, where the user can create or join another house.
+  ///
+  /// Check first with `checkLeaving` that they may. Throws
+  /// [OfflineException] without internet; then nothing changed.
+  Future<void> leaveHouse() async {
+    final house = _house;
+    final member = currentMember;
+    if (house == null || member == null) return;
+    await _houseRepository.leaveHouse(house.id, member.id);
+    await _preferences.clearCurrentHouseId();
+    _house = null;
+    _members = [];
+    notifyListeners();
   }
 
   Future<void> _onUserChanged(String? userId) async {
