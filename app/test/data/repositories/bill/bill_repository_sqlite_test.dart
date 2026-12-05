@@ -5,6 +5,7 @@ import 'package:ogrenci_evim/data/services/database/app_database.dart';
 import 'package:ogrenci_evim/domain/debt_calculator.dart';
 import 'package:ogrenci_evim/domain/models/bill.dart';
 import 'package:ogrenci_evim/domain/models/debt.dart';
+import 'package:ogrenci_evim/domain/monthly_repeat.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../services/fake_notification_service.dart';
@@ -200,6 +201,77 @@ void main() {
         (await repository.getShares('rent')).map((s) => s.amountKurus),
         amounts,
       );
+    });
+  });
+
+  group('monthly bills', () {
+    // The clock says 17 November; this rent was due on 5 November.
+    final rent = Bill(
+      id: 'rent',
+      houseId: 'h1',
+      title: 'Kira',
+      category: BillCategory.rent,
+      amountKurus: 900000,
+      dueDate: DateTime(2026, 11, 5, 12).toUtc(),
+      createdBy: 'ayse',
+      createdAt: now,
+      repeatDay: 5,
+    );
+    final copyId = nextMonthCopy(rent, now).id;
+
+    test('next month\'s copy is split like the bill, and unpaid', () async {
+      await repository.addBill(
+        rent,
+        members,
+        amountsKurus: [400000, 250000, 250000],
+      );
+      await repository.markBillPaid('rent', 'mehmet');
+
+      await repository.createMonthlyCopies('h1');
+
+      final bills = await repository.getBills('h1');
+      expect(bills.map((b) => b.id), ['rent', copyId]);
+      final copy = bills.last;
+      expect(copy.dueDate, DateTime(2026, 12, 5, 12).toUtc());
+      expect(copy.isPaid, isFalse);
+      expect(copy.repeatDay, 5);
+      // Only the newest bill of the series repeats.
+      expect(bills.first.repeatDay, isNull);
+
+      final shares = await repository.getShares(copyId);
+      expect(shares.map((s) => s.memberId), members);
+      expect(shares.map((s) => s.amountKurus), [400000, 250000, 250000]);
+      expect(shares.any((s) => s.isPaid), isFalse);
+      expect(notifications.scheduled, contains(copyId));
+    });
+
+    test('calling it again makes no second copy', () async {
+      await repository.addBill(rent, members);
+
+      await repository.createMonthlyCopies('h1');
+      await repository.createMonthlyCopies('h1');
+
+      expect(await repository.getBills('h1'), hasLength(2));
+    });
+
+    test('a copy that was deleted is not made again', () async {
+      await repository.addBill(rent, members);
+      await repository.createMonthlyCopies('h1');
+
+      await repository.deleteBill(copyId);
+      await repository.createMonthlyCopies('h1');
+
+      expect((await repository.getBills('h1')).map((b) => b.id), ['rent']);
+    });
+
+    test('a bill that stopped repeating makes no copy', () async {
+      await repository.addBill(rent, members);
+
+      await repository.stopRepeating('rent');
+      await repository.createMonthlyCopies('h1');
+
+      final bills = await repository.getBills('h1');
+      expect(bills.single.repeatDay, isNull);
     });
   });
 

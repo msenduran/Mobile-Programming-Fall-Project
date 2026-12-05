@@ -55,6 +55,20 @@
   "billAmountLabel": "Amount (₺)",
   "billAmountHint": "e.g. 1250.50",
   "billDueDateLabel": "Due date",
+  "repeatMonthlyLabel": "Repeat every month",
+  "repeatMonthlyHint": "When the due day has passed, next month's bill is added by itself",
+  "billRepeatsMonthly": "Repeats every month on day {day}",
+  "@billRepeatsMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "stopRepeatingButton": "Stop",
+  "stopRepeatingTitle": "Stop repeating?",
+  "stopRepeatingMessage": "This bill will no longer be added by itself in the coming months. Bills added before stay.",
   "billSharedByLabel": "Shared by",
   "amountInvalid": "Enter a valid amount",
   "amountNotPositive": "The amount must be more than zero",

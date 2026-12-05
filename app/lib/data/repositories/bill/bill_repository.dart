@@ -50,6 +50,18 @@ abstract class BillRepository {
   /// Deletes the bill and its shares.
   Future<void> deleteBill(String billId);
 
+  /// Adds next month's copy of every monthly bill of the house whose due
+  /// day has passed (see `monthlyRepeatsDue`). The copy is split like the
+  /// bill it comes from, and nobody has paid it yet.
+  ///
+  /// Safe to call often, e.g. every time the bills are loaded: a copy is
+  /// only made once.
+  Future<void> createMonthlyCopies(String houseId);
+
+  /// The bill no longer comes back every month. Copies that were already
+  /// made stay. Works for paid bills too.
+  Future<void> stopRepeating(String billId);
+
   /// Fires when bills changed on another phone, so lists can load again.
   Stream<void> get changes;
 }

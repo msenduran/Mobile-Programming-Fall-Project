@@ -11,7 +11,7 @@ class AppDatabase {
   AppDatabase({this.path});
 
   static const _fileName = 'ogrenci_evim.db';
-  static const _version = 2;
+  static const _version = 3;
 
   final String? path;
   Database? _database;
@@ -54,7 +54,8 @@ class AppDatabase {
       )
     ''');
 
-    // paid_by is NULL until someone pays the whole bill.
+    // paid_by is NULL until someone pays the whole bill. repeat_day is the
+    // day of the month a monthly bill comes back on, NULL if it doesn't.
     await db.execute('''
       CREATE TABLE bills (
         id TEXT PRIMARY KEY,
@@ -65,7 +66,8 @@ class AppDatabase {
         due_date INTEGER NOT NULL,
         paid_by TEXT REFERENCES members (id),
         created_by TEXT NOT NULL REFERENCES members (id),
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        repeat_day INTEGER CHECK (repeat_day BETWEEN 1 AND 31)
       )
     ''');
 
@@ -98,6 +100,13 @@ class AppDatabase {
     // Version 2: members are linked to a Firebase user.
     if (oldVersion < 2) {
       await db.execute('ALTER TABLE members ADD COLUMN user_id TEXT');
+    }
+    // Version 3: monthly bills. Old bills don't repeat (NULL).
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE bills ADD COLUMN repeat_day INTEGER '
+        'CHECK (repeat_day BETWEEN 1 AND 31)',
+      );
     }
   }
 }

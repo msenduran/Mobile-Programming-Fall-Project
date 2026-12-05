@@ -428,6 +428,42 @@ abstract class AppLocalizations {
   /// **'Son ödeme tarihi'**
   String get billDueDateLabel;
 
+  /// No description provided for @repeatMonthlyLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her ay tekrarla'**
+  String get repeatMonthlyLabel;
+
+  /// No description provided for @repeatMonthlyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son ödeme günü geçince gelecek ayın faturası kendiliğinden eklenir'**
+  String get repeatMonthlyHint;
+
+  /// No description provided for @billRepeatsMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her ayın {day}. günü tekrarlanır'**
+  String billRepeatsMonthly(int day);
+
+  /// No description provided for @stopRepeatingButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get stopRepeatingButton;
+
+  /// No description provided for @stopRepeatingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar durdurulsun mu?'**
+  String get stopRepeatingTitle;
+
+  /// No description provided for @stopRepeatingMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu fatura gelecek aylarda artık kendiliğinden eklenmez. Daha önce eklenen faturalar kalır.'**
+  String get stopRepeatingMessage;
+
   /// No description provided for @billSharedByLabel.
   ///
   /// In tr, this message translates to:

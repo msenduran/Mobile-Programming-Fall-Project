@@ -73,6 +73,20 @@
   "billAmountLabel": "Tutar (₺)",
   "billAmountHint": "ör. 1250,50",
   "billDueDateLabel": "Son ödeme tarihi",
+  "repeatMonthlyLabel": "Her ay tekrarla",
+  "repeatMonthlyHint": "Son ödeme günü geçince gelecek ayın faturası kendiliğinden eklenir",
+  "billRepeatsMonthly": "Her ayın {day}. günü tekrarlanır",
+  "@billRepeatsMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "stopRepeatingButton": "Durdur",
+  "stopRepeatingTitle": "Tekrar durdurulsun mu?",
+  "stopRepeatingMessage": "Bu fatura gelecek aylarda artık kendiliğinden eklenmez. Daha önce eklenen faturalar kalır.",
   "billSharedByLabel": "Kimler paylaşıyor",
   "amountInvalid": "Geçerli bir tutar gir",
   "amountNotPositive": "Tutar sıfırdan büyük olmalı",

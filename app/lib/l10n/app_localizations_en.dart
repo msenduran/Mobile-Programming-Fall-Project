@@ -181,6 +181,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billDueDateLabel => 'Due date';
 
   @override
+  String get repeatMonthlyLabel => 'Repeat every month';
+
+  @override
+  String get repeatMonthlyHint =>
+      'When the due day has passed, next month\'s bill is added by itself';
+
+  @override
+  String billRepeatsMonthly(int day) {
+    return 'Repeats every month on day $day';
+  }
+
+  @override
+  String get stopRepeatingButton => 'Stop';
+
+  @override
+  String get stopRepeatingTitle => 'Stop repeating?';
+
+  @override
+  String get stopRepeatingMessage =>
+      'This bill will no longer be added by itself in the coming months. Bills added before stay.';
+
+  @override
   String get billSharedByLabel => 'Shared by';
 
   @override

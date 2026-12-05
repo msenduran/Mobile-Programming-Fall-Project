@@ -58,9 +58,17 @@ service cloud.firestore {
 
       match /bills/{billId} {
         allow read, delete: if isMember(houseId);
-        allow create, update: if isMemberAfter(houseId)
+        allow create: if isMemberAfter(houseId)
           && request.resource.data.id == billId
           && request.resource.data.house_id == houseId;
+        // created_at never changes. This also stops a phone that was offline
+        // from writing its copy of a monthly bill over the one a housemate
+        // already made (and maybe paid): both have the same id, but not the
+        // same created_at.
+        allow update: if isMemberAfter(houseId)
+          && request.resource.data.id == billId
+          && request.resource.data.house_id == houseId
+          && request.resource.data.created_at == resource.data.created_at;
       }
 
       // Chat. Members read the messages of their house and write only as

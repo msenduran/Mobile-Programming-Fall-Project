@@ -182,6 +182,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get billDueDateLabel => 'Son ödeme tarihi';
 
   @override
+  String get repeatMonthlyLabel => 'Her ay tekrarla';
+
+  @override
+  String get repeatMonthlyHint =>
+      'Son ödeme günü geçince gelecek ayın faturası kendiliğinden eklenir';
+
+  @override
+  String billRepeatsMonthly(int day) {
+    return 'Her ayın $day. günü tekrarlanır';
+  }
+
+  @override
+  String get stopRepeatingButton => 'Durdur';
+
+  @override
+  String get stopRepeatingTitle => 'Tekrar durdurulsun mu?';
+
+  @override
+  String get stopRepeatingMessage =>
+      'Bu fatura gelecek aylarda artık kendiliğinden eklenmez. Daha önce eklenen faturalar kalır.';
+
+  @override
   String get billSharedByLabel => 'Kimler paylaşıyor';
 
   @override
