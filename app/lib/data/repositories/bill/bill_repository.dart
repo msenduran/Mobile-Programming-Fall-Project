@@ -7,20 +7,31 @@ import '../../../domain/models/bill_share.dart';
 /// keeps the bills on this phone; [BillRepositoryFirebase] also sends them to
 /// the other members' phones.
 abstract class BillRepository {
-  /// Saves [bill] and splits its amount evenly between [memberIds], one
-  /// [BillShare] per member.
+  /// Saves [bill] and one [BillShare] per member in [memberIds].
+  ///
+  /// The amount is split evenly, unless [amountsKurus] gives each member's
+  /// amount (in the same order as [memberIds]); see `splitBill`.
   ///
   /// If [Bill.paidBy] is already set, the payer's own share is marked as paid.
-  /// Throws [ArgumentError] if [memberIds] is empty or has duplicates.
-  Future<void> addBill(Bill bill, List<String> memberIds);
+  /// Throws [ArgumentError] if [memberIds] is empty or has duplicates, or if
+  /// [amountsKurus] doesn't add up to the bill.
+  Future<void> addBill(
+    Bill bill,
+    List<String> memberIds, {
+    List<int>? amountsKurus,
+  });
 
   /// Saves the new details of a bill nobody has paid yet (not the whole bill
-  /// and no share), and splits its amount again between [memberIds].
+  /// and no share), and splits its amount again between [memberIds], like
+  /// [addBill].
   ///
   /// Throws [StateError] if the bill or a share was paid, or the bill was
-  /// deleted, in the meantime, and
-  /// [ArgumentError] if [memberIds] is empty or has duplicates.
-  Future<void> updateBill(Bill bill, List<String> memberIds);
+  /// deleted, in the meantime, and [ArgumentError] like [addBill].
+  Future<void> updateBill(
+    Bill bill,
+    List<String> memberIds, {
+    List<int>? amountsKurus,
+  });
 
   /// Returns the bills of the house, the one due first at the top.
   Future<List<Bill>> getBills(String houseId);

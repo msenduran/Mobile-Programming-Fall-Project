@@ -29,15 +29,25 @@ class BillRepositorySqlite implements BillRepository {
   int get _nowMillis => _clock().toUtc().millisecondsSinceEpoch;
 
   @override
-  Future<void> addBill(Bill bill, List<String> memberIds) async {
+  Future<void> addBill(
+    Bill bill,
+    List<String> memberIds, {
+    List<int>? amountsKurus,
+  }) async {
     _checkMemberIds(memberIds);
+    // Checked before the transaction, so a wrong split saves nothing.
+    final amounts = splitBill(
+      bill.amountKurus,
+      memberIds.length,
+      customKurus: amountsKurus,
+    );
     final db = await _appDatabase.database;
 
     // A bill is never saved without its shares: if one insert fails,
     // nothing is saved.
     await db.transaction((txn) async {
       await txn.insert('bills', bill.toMap());
-      await _insertShares(txn, bill, memberIds);
+      await _insertShares(txn, bill, memberIds, amounts);
       if (bill.paidBy != null) {
         await _markShareAsPaid(txn, bill.id, bill.paidBy!);
       }
@@ -47,8 +57,17 @@ class BillRepositorySqlite implements BillRepository {
   }
 
   @override
-  Future<void> updateBill(Bill bill, List<String> memberIds) async {
+  Future<void> updateBill(
+    Bill bill,
+    List<String> memberIds, {
+    List<int>? amountsKurus,
+  }) async {
     _checkMemberIds(memberIds);
+    final amounts = splitBill(
+      bill.amountKurus,
+      memberIds.length,
+      customKurus: amountsKurus,
+    );
     final db = await _appDatabase.database;
 
     await db.transaction((txn) async {
@@ -71,7 +90,7 @@ class BillRepositorySqlite implements BillRepository {
         where: 'bill_id = ?',
         whereArgs: [bill.id],
       );
-      await _insertShares(txn, bill, memberIds);
+      await _insertShares(txn, bill, memberIds, amounts);
     });
     // Replaces the reminder of the old due date.
     await _notifications.scheduleBillReminder(bill);
@@ -86,13 +105,13 @@ class BillRepositorySqlite implements BillRepository {
     }
   }
 
-  /// Splits the bill evenly and saves one share per member.
+  /// Saves one share per member: `memberIds[i]` pays `amounts[i]`.
   Future<void> _insertShares(
     DatabaseExecutor db,
     Bill bill,
     List<String> memberIds,
+    List<int> amounts,
   ) async {
-    final amounts = splitEvenly(bill.amountKurus, memberIds.length);
     for (var i = 0; i < memberIds.length; i++) {
       final share = BillShare(
         billId: bill.id,

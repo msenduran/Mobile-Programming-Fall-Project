@@ -77,6 +77,40 @@
   "amountInvalid": "Geçerli bir tutar gir",
   "amountNotPositive": "Tutar sıfırdan büyük olmalı",
   "noMemberSelected": "En az bir kişi seç",
+  "billSplitLabel": "Nasıl bölünsün",
+  "billSplitEqual": "Eşit",
+  "billSplitCustom": "Farklı tutarlar",
+  "shareAmountsLeft": "Paylaştırılacak {amount} kaldı",
+  "@shareAmountsLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺250,00"
+      }
+    }
+  },
+  "shareAmountsOver": "Paylar faturayı {amount} aşıyor",
+  "@shareAmountsOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺250,00"
+      }
+    }
+  },
+  "shareAmountsMismatch": "Payların toplamı {sum}, fatura ise {total}",
+  "@shareAmountsMismatch": {
+    "placeholders": {
+      "sum": {
+        "type": "String",
+        "example": "₺900,00"
+      },
+      "total": {
+        "type": "String",
+        "example": "₺1.000,00"
+      }
+    }
+  },
   "saveButton": "Kaydet",
   "billUnpaid": "Ödenmedi",
   "billPaidBy": "{name} ödedi",

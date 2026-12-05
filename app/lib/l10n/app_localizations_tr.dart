@@ -194,6 +194,30 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noMemberSelected => 'En az bir kişi seç';
 
   @override
+  String get billSplitLabel => 'Nasıl bölünsün';
+
+  @override
+  String get billSplitEqual => 'Eşit';
+
+  @override
+  String get billSplitCustom => 'Farklı tutarlar';
+
+  @override
+  String shareAmountsLeft(String amount) {
+    return 'Paylaştırılacak $amount kaldı';
+  }
+
+  @override
+  String shareAmountsOver(String amount) {
+    return 'Paylar faturayı $amount aşıyor';
+  }
+
+  @override
+  String shareAmountsMismatch(String sum, String total) {
+    return 'Payların toplamı $sum, fatura ise $total';
+  }
+
+  @override
   String get saveButton => 'Kaydet';
 
   @override

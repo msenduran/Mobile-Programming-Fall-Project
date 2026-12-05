@@ -193,6 +193,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMemberSelected => 'Choose at least one person';
 
   @override
+  String get billSplitLabel => 'How to split';
+
+  @override
+  String get billSplitEqual => 'Equally';
+
+  @override
+  String get billSplitCustom => 'Custom amounts';
+
+  @override
+  String shareAmountsLeft(String amount) {
+    return '$amount left to share';
+  }
+
+  @override
+  String shareAmountsOver(String amount) {
+    return 'The shares are $amount over the bill';
+  }
+
+  @override
+  String shareAmountsMismatch(String sum, String total) {
+    return 'The shares add up to $sum but the bill is $total';
+  }
+
+  @override
   String get saveButton => 'Save';
 
   @override
