@@ -746,6 +746,66 @@ abstract class AppLocalizations {
   /// **'Çıkış yap'**
   String get signOutButton;
 
+  /// No description provided for @leaveHouseButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evden ayrıl'**
+  String get leaveHouseButton;
+
+  /// No description provided for @leaveHouseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evden ayrılınsın mı?'**
+  String get leaveHouseTitle;
+
+  /// No description provided for @leaveHouseMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{house} evinden ayrılırsın ve ev bu telefondan silinir. Eski faturalarda adın görünmeye devam eder. Davet koduyla tekrar katılabilirsin.'**
+  String leaveHouseMessage(String house);
+
+  /// No description provided for @cannotLeaveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz ayrılamazsın'**
+  String get cannotLeaveTitle;
+
+  /// No description provided for @cannotLeaveIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrılmadan önce bunların kapanması gerekiyor:'**
+  String get cannotLeaveIntro;
+
+  /// No description provided for @cannotLeaveOwes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşlarına {amount} borcun var'**
+  String cannotLeaveOwes(String amount);
+
+  /// No description provided for @cannotLeaveOwed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev arkadaşlarının sana {amount} borcu var'**
+  String cannotLeaveOwed(String amount);
+
+  /// No description provided for @cannotLeaveUnpaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} ödenmemiş faturada payın var'**
+  String cannotLeaveUnpaid(int count);
+
+  /// No description provided for @cannotLeaveMonthly.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} aylık faturada payın var: önce tekrarını durdur'**
+  String cannotLeaveMonthly(int count);
+
+  /// No description provided for @okButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get okButton;
+
   /// No description provided for @signOutMessage.
   ///
   /// In tr, this message translates to:

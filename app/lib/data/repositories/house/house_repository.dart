@@ -15,7 +15,8 @@ abstract class HouseRepository {
   Future<(House, Member)> createHouse(String houseName, String memberName);
 
   /// Adds [memberName] to the house with [inviteCode], linked to the signed
-  /// in user. If this user is already a member, returns that member.
+  /// in user. If this user is already a member, returns that member; if
+  /// they had left the house, they live there again.
   ///
   /// The code is not case sensitive and spaces are ignored. Throws
   /// [InviteCodeNotFoundException] if no house has this code and
@@ -25,8 +26,17 @@ abstract class HouseRepository {
   /// Returns the house with [houseId], or `null` if it doesn't exist.
   Future<House?> getHouse(String houseId);
 
-  /// Returns the members of the house, oldest first.
+  /// Returns the members of the house, oldest first, including the ones who
+  /// left (their names are still needed for old bills).
   Future<List<Member>> getMembers(String houseId);
+
+  /// The signed in user's member [memberId] leaves [houseId]. The member is
+  /// marked as left, not deleted, and the user can no longer see the house.
+  /// The copy of the house on this phone is deleted.
+  ///
+  /// Whether they may leave (no open debts...) is checked before, with
+  /// `checkLeaving`. Throws [OfflineException] if there is no internet.
+  Future<void> leaveHouse(String houseId, String memberId);
 
   /// Returns the id of a house that [userId] is a member of, or null. Used
   /// after signing in on a phone that doesn't know the house yet.

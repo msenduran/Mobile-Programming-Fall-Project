@@ -1,0 +1,4 @@
+node_modules/
+*-debug.log
+# Versions are pinned in package.json; the lock file is not committed.
+package-lock.json
