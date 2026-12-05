@@ -76,6 +76,57 @@ void main() {
     expect(bills.shares.every((s) => s.isPaid), isTrue);
   });
 
+  testWidgets('paying only my share of an unpaid bill', (tester) async {
+    await bills.addBill(testBill(), ['m1', 'm2']);
+    final world = await pumpHouse(tester);
+    await tester.tap(find.text('Kasım elektrik'));
+    await tester.pumpAndSettle();
+
+    // Nobody paid yet: both buttons, with a hint which one is which.
+    expect(find.text('Bu faturayı ben ödedim'), findsOneWidget);
+    expect(find.text('Payımı ödedim'), findsOneWidget);
+    expect(find.textContaining('sadece kendi payını'), findsOneWidget);
+    expect(find.byTooltip('Faturayı düzenle'), findsOneWidget);
+
+    // Ayşe sent only her share to the company.
+    await tester.tap(find.text('Payımı ödedim'));
+    await tester.pumpAndSettle();
+    expect(bills.bills.single.paidBy, isNull);
+    expect(find.text('Payını verdi'), findsOneWidget); // Ayşe
+    expect(find.text('Fatura henüz ödenmedi'), findsOneWidget); // Mehmet
+    expect(find.text('Payımı ödedim'), findsNothing);
+    expect(find.text('Kalanını ben ödedim'), findsOneWidget);
+    expect(find.text('Ödenmedi'), findsOneWidget);
+    // The amounts can't change any more.
+    expect(find.byTooltip('Faturayı düzenle'), findsNothing);
+
+    // Mehmet pays his share on his phone too: nothing is left to pay.
+    world.auth.switchTo('mehmet');
+    await world.settle(tester);
+    await tester.tap(find.text('Payımı ödedim'));
+    await tester.pumpAndSettle();
+    expect(find.text('Herkes payını ödedi'), findsOneWidget);
+    expect(find.text('Payını verdi'), findsNWidgets(2));
+    expect(find.text('Kalanını ben ödedim'), findsNothing);
+    expect(find.text('Payımı ödedim'), findsNothing);
+    expect(bills.bills.single.paidBy, isNull);
+  });
+
+  testWidgets('a bill paid share by share is not overdue in the list', (
+    tester,
+  ) async {
+    await bills.addBill(
+      testBill(title: 'Ekim internet', dueDate: DateTime.utc(2020, 1, 1, 12)),
+      ['m1', 'm2'],
+    );
+    await bills.markSharePaid('b1', 'm1');
+    await bills.markSharePaid('b1', 'm2');
+    await pumpHouse(tester);
+
+    expect(find.textContaining('Gecikti'), findsNothing);
+    expect(find.textContaining('Herkes payını ödedi'), findsOneWidget);
+  });
+
   testWidgets('add bill form checks title, amount and members', (tester) async {
     await pumpHouse(tester);
     await tester.tap(find.text('Fatura ekle'));

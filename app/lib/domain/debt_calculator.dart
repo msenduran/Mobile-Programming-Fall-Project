@@ -7,7 +7,8 @@ import 'models/debt.dart';
 /// Rules:
 /// - Only bills that someone has paid ([Bill.paidBy] is set) create debts.
 /// - Every unpaid share of another member is a debt to the payer. The payer's
-///   own share is not a debt.
+///   own share is not a debt, and neither is a share that was paid before
+///   (e.g. straight to the landlord, before anyone paid the rest).
 /// - Debts between the same two members cancel out: if A owes B 100 TL and
 ///   B owes A 30 TL, the result is a single debt "A owes B 70 TL".
 ///

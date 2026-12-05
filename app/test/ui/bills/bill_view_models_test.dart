@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenci_evim/domain/models/bill.dart';
+import 'package:ogrenci_evim/domain/models/bill_share.dart';
 import 'package:ogrenci_evim/ui/bills/view_models/add_bill_view_model.dart';
 import 'package:ogrenci_evim/ui/bills/view_models/bill_detail_view_model.dart';
 import 'package:ogrenci_evim/ui/bills/view_models/bills_view_model.dart';
@@ -18,6 +19,49 @@ void main() {
     test('a bill due today is not overdue yet', () {
       final bill = testBill(dueDate: DateTime(2026, 12, 2, 12).toUtc());
       expect(isBillOverdue(bill, now), isFalse);
+    });
+
+    test('a bill everyone paid share by share is not overdue', () {
+      final bill = testBill(dueDate: DateTime(2026, 11, 1, 12).toUtc());
+      final paidAt = DateTime.utc(2026, 11, 2);
+      expect(
+        isBillOverdue(
+          bill,
+          now,
+          shares: [
+            BillShare(
+              billId: 'b1',
+              memberId: 'm1',
+              amountKurus: 1,
+              paidAt: paidAt,
+            ),
+            BillShare(
+              billId: 'b1',
+              memberId: 'm2',
+              amountKurus: 1,
+              paidAt: paidAt,
+            ),
+          ],
+        ),
+        isFalse,
+      );
+      // One share still unpaid: overdue.
+      expect(
+        isBillOverdue(
+          bill,
+          now,
+          shares: [
+            BillShare(
+              billId: 'b1',
+              memberId: 'm1',
+              amountKurus: 1,
+              paidAt: paidAt,
+            ),
+            const BillShare(billId: 'b1', memberId: 'm2', amountKurus: 1),
+          ],
+        ),
+        isTrue,
+      );
     });
 
     test('a paid bill is never overdue', () {
@@ -52,9 +96,49 @@ void main() {
       await viewModel.load();
     });
 
-    test('anyone can pay a bill nobody has paid', () {
+    test('anyone can pay a bill or their share when nobody has paid', () {
       expect(viewModel.canPayBill, isTrue);
+      expect(viewModel.canPayShare('m1'), isTrue);
+      expect(viewModel.canPayShare('m2'), isTrue);
+      expect(viewModel.canPayShare('m3'), isFalse, reason: 'not in the bill');
+      expect(viewModel.isPartlyPaid, isFalse);
+      expect(viewModel.canEdit, isTrue);
+    });
+
+    test('paying only my share of an unpaid bill', () async {
+      await viewModel.markSharePaid('m1');
+
+      expect(viewModel.bill.paidBy, isNull);
+      expect(viewModel.shareOf('m1')!.isPaid, isTrue);
+      expect(viewModel.shareOf('m2')!.isPaid, isFalse);
+      expect(viewModel.canPayShare('m1'), isFalse);
+      expect(viewModel.isPartlyPaid, isTrue);
+      expect(viewModel.isSettled, isFalse);
+      // The amounts must not change after a payment.
+      expect(viewModel.canEdit, isFalse);
+      // m2 can still pay the rest, or only their share.
+      expect(viewModel.canPayBill, isTrue);
+      expect(viewModel.canPayShare('m2'), isTrue);
+    });
+
+    test('when everyone paid their share the bill is settled', () async {
+      await viewModel.markSharePaid('m1');
+      await viewModel.markSharePaid('m2');
+
+      expect(viewModel.bill.paidBy, isNull);
+      expect(viewModel.isSettled, isTrue);
+      expect(viewModel.canPayBill, isFalse);
+      expect(viewModel.canPayShare('m1'), isFalse);
       expect(viewModel.canPayShare('m2'), isFalse);
+    });
+
+    test('paying the rest after a share was paid', () async {
+      await viewModel.markSharePaid('m1');
+      await viewModel.markBillPaid('m2');
+
+      expect(viewModel.bill.paidBy, 'm2');
+      expect(viewModel.isSettled, isTrue);
+      expect(viewModel.canPayShare('m1'), isFalse);
     });
 
     test('after m1 pays the bill, m2 can pay their share', () async {

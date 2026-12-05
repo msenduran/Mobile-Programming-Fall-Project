@@ -739,6 +739,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Son ödeme tarihi bu ayda olan faturalar burada toplanır.'**
   String get spendingEmptyMessage;
+
+  /// No description provided for @billAllSharesPaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkes payını ödedi'**
+  String get billAllSharesPaid;
+
+  /// No description provided for @iPaidRestButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalanını ben ödedim'**
+  String get iPaidRestButton;
+
+  /// No description provided for @billPayHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faturanın tamamını sen ödediysen üstteki, sadece kendi payını ödediysen alttaki butona bas.'**
+  String get billPayHint;
 }
 
 class _AppLocalizationsDelegate

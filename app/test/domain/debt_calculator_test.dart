@@ -149,4 +149,27 @@ void main() {
       debt(mehmet, ayse, 1000),
     ]);
   });
+
+  test('a share paid before anyone paid the whole bill is not a debt', () {
+    // Ayşe sent her part of the rent to the landlord herself, then Mehmet
+    // paid the rest.
+    final bills = [bill('rent', paidBy: mehmet)];
+    final shares = [
+      share('rent', ayse, 500000, paid: true),
+      share('rent', mehmet, 500000, paid: true),
+      share('rent', zeynep, 500000),
+    ];
+
+    expect(calculateDebts(bills, shares), [debt(zeynep, mehmet, 500000)]);
+  });
+
+  test('a bill everyone paid share by share creates no debts', () {
+    final bills = [bill('rent')];
+    final shares = [
+      share('rent', ayse, 500000, paid: true),
+      share('rent', mehmet, 500000, paid: true),
+    ];
+
+    expect(calculateDebts(bills, shares), isEmpty);
+  });
 }

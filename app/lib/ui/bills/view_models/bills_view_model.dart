@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/bill/bill_repository.dart';
+import '../../../domain/bill_status.dart';
 import '../../../domain/models/bill.dart';
+import '../../../domain/models/bill_share.dart';
 
 /// State of the Bills tab: the bills of the current house.
 class BillsViewModel extends ChangeNotifier {
@@ -21,6 +23,7 @@ class BillsViewModel extends ChangeNotifier {
 
   bool _isLoading = true;
   List<Bill> _bills = [];
+  Map<String, List<BillShare>> _sharesOfBill = {};
 
   bool get isLoading => _isLoading;
 
@@ -29,13 +32,24 @@ class BillsViewModel extends ChangeNotifier {
 
   /// Loads the bills again, e.g. after a bill was added or paid.
   Future<void> load() async {
-    _bills = await _repository.getBills(houseId);
+    final bills = await _repository.getBills(houseId);
+    // The shares are needed to see bills that everyone paid share by share.
+    _sharesOfBill = {
+      for (final bill in bills) bill.id: await _repository.getShares(bill.id),
+    };
+    _bills = bills;
     _isLoading = false;
     notifyListeners();
   }
 
-  /// True if nobody has paid [bill] and its due day is already over.
-  bool isOverdue(Bill bill) => isBillOverdue(bill, _clock());
+  /// True if nothing is left to pay for [bill]. See [isBillSettled].
+  bool isSettled(Bill bill) => isBillSettled(bill, _sharesOf(bill));
+
+  /// True if [bill] is not settled and its due day is already over.
+  bool isOverdue(Bill bill) =>
+      isBillOverdue(bill, _clock(), shares: _sharesOf(bill));
+
+  List<BillShare> _sharesOf(Bill bill) => _sharesOfBill[bill.id] ?? const [];
 
   bool _disposed = false;
 
@@ -53,11 +67,17 @@ class BillsViewModel extends ChangeNotifier {
   }
 }
 
-/// True if nobody has paid [bill] and its due day is before the day of [now].
+/// True if [bill] is not settled and its due day is before the day of [now].
 ///
-/// Days are compared in local time: a bill due today is not overdue yet.
-bool isBillOverdue(Bill bill, DateTime now) {
-  if (bill.isPaid) return false;
+/// [shares] are the bill's shares: a bill everyone paid share by share is
+/// not overdue. Days are compared in local time: a bill due today is not
+/// overdue yet.
+bool isBillOverdue(
+  Bill bill,
+  DateTime now, {
+  List<BillShare> shares = const [],
+}) {
+  if (isBillSettled(bill, shares)) return false;
   final due = bill.dueDate.toLocal();
   final localNow = now.toLocal();
   final today = DateTime(localNow.year, localNow.month, localNow.day);
