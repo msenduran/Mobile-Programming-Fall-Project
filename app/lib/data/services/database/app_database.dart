@@ -11,7 +11,7 @@ class AppDatabase {
   AppDatabase({this.path});
 
   static const _fileName = 'ogrenci_evim.db';
-  static const _version = 3;
+  static const _version = 4;
 
   final String? path;
   Database? _database;
@@ -50,7 +50,8 @@ class AppDatabase {
         house_id TEXT NOT NULL REFERENCES houses (id) ON DELETE CASCADE,
         name TEXT NOT NULL,
         created_at INTEGER NOT NULL,
-        user_id TEXT
+        user_id TEXT,
+        left_at INTEGER
       )
     ''');
 
@@ -107,6 +108,10 @@ class AppDatabase {
         'ALTER TABLE bills ADD COLUMN repeat_day INTEGER '
         'CHECK (repeat_day BETWEEN 1 AND 31)',
       );
+    }
+    // Version 4: members can leave a house. Everyone still lives there.
+    if (oldVersion < 4) {
+      await db.execute('ALTER TABLE members ADD COLUMN left_at INTEGER');
     }
   }
 }

@@ -144,6 +144,56 @@
   "authWeakPassword": "The password must be at least 6 characters",
   "offlineError": "This needs an internet connection",
   "signOutButton": "Sign out",
+  "leaveHouseButton": "Leave the house",
+  "leaveHouseTitle": "Leave the house?",
+  "leaveHouseMessage": "You leave {house} and the house is removed from this phone. Your name stays on old bills. You can join again with the invite code.",
+  "@leaveHouseMessage": {
+    "placeholders": {
+      "house": {
+        "type": "String",
+        "example": "Avcılar Evi"
+      }
+    }
+  },
+  "cannotLeaveTitle": "You can't leave yet",
+  "cannotLeaveIntro": "Before leaving, these need to be settled:",
+  "cannotLeaveOwes": "You owe your housemates {amount}",
+  "@cannotLeaveOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺250,00"
+      }
+    }
+  },
+  "cannotLeaveOwed": "Your housemates owe you {amount}",
+  "@cannotLeaveOwed": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺250,00"
+      }
+    }
+  },
+  "cannotLeaveUnpaid": "{count, plural, =1{You have a share in 1 unpaid bill} other{You have a share in {count} unpaid bills}}",
+  "@cannotLeaveUnpaid": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "cannotLeaveMonthly": "{count, plural, =1{You are in 1 monthly bill: stop it repeating first} other{You are in {count} monthly bills: stop them repeating first}}",
+  "@cannotLeaveMonthly": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "okButton": "OK",
   "signOutMessage": "The copy on this phone is deleted. The house and bills stay with your account and come back when you sign in again.",
   "membersHint": "Your housemates join from their own phones with this invite code.",
   "spendingSummaryTitle": "Monthly spending",

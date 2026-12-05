@@ -358,6 +358,47 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signOutButton => 'Çıkış yap';
 
   @override
+  String get leaveHouseButton => 'Evden ayrıl';
+
+  @override
+  String get leaveHouseTitle => 'Evden ayrılınsın mı?';
+
+  @override
+  String leaveHouseMessage(String house) {
+    return '$house evinden ayrılırsın ve ev bu telefondan silinir. Eski faturalarda adın görünmeye devam eder. Davet koduyla tekrar katılabilirsin.';
+  }
+
+  @override
+  String get cannotLeaveTitle => 'Henüz ayrılamazsın';
+
+  @override
+  String get cannotLeaveIntro =>
+      'Ayrılmadan önce bunların kapanması gerekiyor:';
+
+  @override
+  String cannotLeaveOwes(String amount) {
+    return 'Ev arkadaşlarına $amount borcun var';
+  }
+
+  @override
+  String cannotLeaveOwed(String amount) {
+    return 'Ev arkadaşlarının sana $amount borcu var';
+  }
+
+  @override
+  String cannotLeaveUnpaid(int count) {
+    return '$count ödenmemiş faturada payın var';
+  }
+
+  @override
+  String cannotLeaveMonthly(int count) {
+    return '$count aylık faturada payın var: önce tekrarını durdur';
+  }
+
+  @override
+  String get okButton => 'Tamam';
+
+  @override
   String get signOutMessage =>
       'Bu telefondaki kopya silinir. Ev ve faturalar hesabında kalır, tekrar giriş yapınca geri gelir.';
 
