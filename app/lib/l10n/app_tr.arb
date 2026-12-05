@@ -73,6 +73,20 @@
   "billAmountLabel": "Tutar (₺)",
   "billAmountHint": "ör. 1250,50",
   "billDueDateLabel": "Son ödeme tarihi",
+  "repeatMonthlyLabel": "Her ay tekrarla",
+  "repeatMonthlyHint": "Son ödeme günü geçince gelecek ayın faturası kendiliğinden eklenir",
+  "billRepeatsMonthly": "Her ayın {day}. günü tekrarlanır",
+  "@billRepeatsMonthly": {
+    "placeholders": {
+      "day": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "stopRepeatingButton": "Durdur",
+  "stopRepeatingTitle": "Tekrar durdurulsun mu?",
+  "stopRepeatingMessage": "Bu fatura gelecek aylarda artık kendiliğinden eklenmez. Daha önce eklenen faturalar kalır.",
   "billSharedByLabel": "Kimler paylaşıyor",
   "amountInvalid": "Geçerli bir tutar gir",
   "amountNotPositive": "Tutar sıfırdan büyük olmalı",
@@ -172,6 +186,56 @@
   "authWeakPassword": "Şifre en az 6 karakter olmalı",
   "offlineError": "Bunun için internet bağlantısı gerekli",
   "signOutButton": "Çıkış yap",
+  "leaveHouseButton": "Evden ayrıl",
+  "leaveHouseTitle": "Evden ayrılınsın mı?",
+  "leaveHouseMessage": "{house} evinden ayrılırsın ve ev bu telefondan silinir. Eski faturalarda adın görünmeye devam eder. Davet koduyla tekrar katılabilirsin.",
+  "@leaveHouseMessage": {
+    "placeholders": {
+      "house": {
+        "type": "String",
+        "example": "Avcılar Evi"
+      }
+    }
+  },
+  "cannotLeaveTitle": "Henüz ayrılamazsın",
+  "cannotLeaveIntro": "Ayrılmadan önce bunların kapanması gerekiyor:",
+  "cannotLeaveOwes": "Ev arkadaşlarına {amount} borcun var",
+  "@cannotLeaveOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺250,00"
+      }
+    }
+  },
+  "cannotLeaveOwed": "Ev arkadaşlarının sana {amount} borcu var",
+  "@cannotLeaveOwed": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺250,00"
+      }
+    }
+  },
+  "cannotLeaveUnpaid": "{count} ödenmemiş faturada payın var",
+  "@cannotLeaveUnpaid": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "cannotLeaveMonthly": "{count} aylık faturada payın var: önce tekrarını durdur",
+  "@cannotLeaveMonthly": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "okButton": "Tamam",
   "signOutMessage": "Bu telefondaki kopya silinir. Ev ve faturalar hesabında kalır, tekrar giriş yapınca geri gelir.",
   "membersHint": "Ev arkadaşların bu davet koduyla kendi telefonlarından katılır.",
   "spendingSummaryTitle": "Aylık harcama",

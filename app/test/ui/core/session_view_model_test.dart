@@ -122,4 +122,63 @@ void main() {
     expect(houses.syncing, isNull);
     expect(houses.houses, hasLength(1), reason: 'the house is not deleted');
   });
+
+  group('leaveHouse', () {
+    test('closes the house; the member is kept as left', () async {
+      auth.switchTo('ayse');
+      final session = await start();
+      final house = await session.createHouse('Avcılar Evi', 'Ayşe');
+      final me = session.currentMember!;
+      houses.addMember(house.id, 'Mehmet', 'mehmet');
+
+      await session.leaveHouse();
+
+      expect(session.hasHouse, isFalse);
+      expect(session.house, isNull);
+      expect(await preferences.getCurrentHouseId(), isNull);
+      expect(houses.syncing, isNull);
+      expect(houses.members.firstWhere((m) => m.id == me.id).hasLeft, isTrue);
+    });
+
+    test('housemates no longer list a member who left, but old bills still '
+        'show their name', () async {
+      auth.switchTo('ayse');
+      final session = await start();
+      final house = await session.createHouse('Avcılar Evi', 'Ayşe');
+      final mehmet = houses.addMember(house.id, 'Mehmet', 'mehmet');
+      await settle();
+      expect(session.members.map((m) => m.name), ['Ayşe', 'Mehmet']);
+
+      houses.leftElsewhere(mehmet.id);
+      await settle();
+
+      expect(session.members.map((m) => m.name), ['Ayşe']);
+      expect(session.memberName(mehmet.id), 'Mehmet');
+    });
+
+    test('nothing changes when leaving fails without internet', () async {
+      auth.switchTo('ayse');
+      final session = await start();
+      final house = await session.createHouse('Avcılar Evi', 'Ayşe');
+      houses.failLeaving = true;
+
+      await expectLater(session.leaveHouse(), throwsA(isA<OfflineException>()));
+
+      expect(session.house?.id, house.id);
+      expect(session.hasHouse, isTrue);
+    });
+
+    test('joining again with the invite code brings the member back', () async {
+      auth.switchTo('ayse');
+      final session = await start();
+      final house = await session.createHouse('Avcılar Evi', 'Ayşe');
+      final me = session.currentMember!;
+      await session.leaveHouse();
+
+      await session.joinHouse(house.inviteCode, 'Ayşe');
+
+      expect(session.currentMember?.id, me.id);
+      expect(session.hasHouse, isTrue);
+    });
+  });
 }

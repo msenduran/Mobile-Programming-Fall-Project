@@ -133,10 +133,14 @@ void main() {
     final v1 = await openDatabase(
       path,
       version: 1,
-      onCreate: (db, _) => db.execute(
-        'CREATE TABLE members (id TEXT PRIMARY KEY, house_id TEXT NOT NULL, '
-        'name TEXT NOT NULL, created_at INTEGER NOT NULL)',
-      ),
+      onCreate: (db, _) async {
+        await db.execute(
+          'CREATE TABLE members (id TEXT PRIMARY KEY, house_id TEXT NOT NULL, '
+          'name TEXT NOT NULL, created_at INTEGER NOT NULL)',
+        );
+        // Later migrations change the bills table too.
+        await db.execute(_billsTableV2);
+      },
     );
     await v1.insert('members', {
       'id': 'm1',
@@ -146,11 +150,83 @@ void main() {
     });
     await v1.close();
 
-    final v2 = await AppDatabase(path: path).database;
-    final rows = await v2.query('members');
+    final upgraded = await AppDatabase(path: path).database;
+    final rows = await upgraded.query('members');
     expect(rows.single['name'], 'Ayşe');
     expect(rows.single.containsKey('user_id'), isTrue);
     expect(rows.single['user_id'], isNull);
+    await upgraded.close();
+  });
+
+  test('version 2 databases get the repeat_day column', () async {
+    final path = '${Directory.systemTemp.createTempSync().path}/v2.db';
+    final v2 = await openDatabase(
+      path,
+      version: 2,
+      onCreate: (db, _) async {
+        await db.execute(_billsTableV2);
+        // Version 4 changes the members table.
+        await db.execute(
+          'CREATE TABLE members (id TEXT PRIMARY KEY, house_id TEXT NOT NULL, '
+          'name TEXT NOT NULL, created_at INTEGER NOT NULL, user_id TEXT)',
+        );
+      },
+    );
+    await v2.insert('bills', {
+      'id': 'b1',
+      'house_id': 'h1',
+      'title': 'Kira',
+      'category': 'rent',
+      'amount_kurus': 900000,
+      'due_date': 0,
+      'created_by': 'm1',
+      'created_at': 0,
+    });
     await v2.close();
+
+    final upgraded = await AppDatabase(path: path).database;
+    final rows = await upgraded.query('bills');
+    expect(rows.single['title'], 'Kira');
+    // Bills from before don't repeat.
+    expect(rows.single.containsKey('repeat_day'), isTrue);
+    expect(rows.single['repeat_day'], isNull);
+    await upgraded.close();
+  });
+
+  test('version 3 databases get the left_at column', () async {
+    final path = '${Directory.systemTemp.createTempSync().path}/v3.db';
+    final v3 = await openDatabase(
+      path,
+      version: 3,
+      onCreate: (db, _) async {
+        await db.execute(
+          'CREATE TABLE members (id TEXT PRIMARY KEY, house_id TEXT NOT NULL, '
+          'name TEXT NOT NULL, created_at INTEGER NOT NULL, user_id TEXT)',
+        );
+        await db.execute(_billsTableV2);
+      },
+    );
+    await v3.insert('members', {
+      'id': 'm1',
+      'house_id': 'h1',
+      'name': 'Ayşe',
+      'created_at': 0,
+    });
+    await v3.close();
+
+    final upgraded = await AppDatabase(path: path).database;
+    final rows = await upgraded.query('members');
+    expect(rows.single['name'], 'Ayşe');
+    // Everyone still lives in the house.
+    expect(rows.single.containsKey('left_at'), isTrue);
+    expect(rows.single['left_at'], isNull);
+    await upgraded.close();
   });
 }
+
+/// The bills table as versions 1 and 2 created it.
+const _billsTableV2 =
+    'CREATE TABLE bills (id TEXT PRIMARY KEY, house_id TEXT NOT NULL, '
+    'title TEXT NOT NULL, category TEXT NOT NULL, '
+    'amount_kurus INTEGER NOT NULL, due_date INTEGER NOT NULL, paid_by TEXT, '
+    'created_by TEXT NOT NULL, created_at INTEGER NOT NULL)';

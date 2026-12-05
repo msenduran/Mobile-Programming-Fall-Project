@@ -12,6 +12,14 @@ void main() {
 
   setUp(() => bills = FakeBillRepository());
 
+  /// Scrolls the add bill form down to its save button. The list only
+  /// builds what is on screen, so the button may not exist before this.
+  Future<void> scrollToSave(WidgetTester tester) => tester.scrollUntilVisible(
+    find.text('Kaydet'),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+
   /// Opens the app in a house with Ayşe (m1, signed in) and Mehmet (m2),
   /// on a phone-sized screen so the whole add bill form fits.
   Future<TestWorld> pumpHouse(WidgetTester tester) async {
@@ -234,7 +242,7 @@ void main() {
     expect(find.text('Paylaştırılacak ₺1.000,00 kaldı'), findsOneWidget);
 
     // Saving is refused until the shares add up to the bill.
-    await tester.ensureVisible(find.text('Kaydet'));
+    await scrollToSave(tester);
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
     expect(
@@ -281,11 +289,56 @@ void main() {
     await tester.tap(find.text('Eşit'));
     await tester.pumpAndSettle();
     expect(ayse, findsNothing);
-    await tester.ensureVisible(find.text('Kaydet'));
+    await scrollToSave(tester);
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
 
     expect(bills.shares.map((s) => s.amountKurus), [500000, 500000]);
+  });
+
+  testWidgets('a bill can be added as a monthly bill', (tester) async {
+    await pumpHouse(tester);
+    await tester.tap(find.text('Fatura ekle'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Aralık kira');
+    await tester.enterText(find.byType(TextFormField).at(1), '10000');
+    await tester.tap(find.text('Her ay tekrarla'));
+    await tester.pump();
+    await scrollToSave(tester);
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+
+    // It repeats on the day of its due date (today, the form's default).
+    final bill = bills.bills.single;
+    expect(bill.repeatDay, bill.dueDate.toLocal().day);
+  });
+
+  testWidgets('a monthly bill comes back after its due day', (tester) async {
+    bills.clock = () => DateTime(2026, 12, 11, 9);
+    await bills.addBill(testBill(repeatDay: 10), ['m1', 'm2']);
+    await pumpHouse(tester);
+
+    // November's bill (due 10 December) and its copy for January.
+    expect(find.text('Kasım elektrik'), findsNWidgets(2));
+    expect(find.textContaining('10 Oca 2027'), findsOneWidget);
+  });
+
+  testWidgets('stopping a monthly bill from the detail screen', (tester) async {
+    await bills.addBill(testBill(repeatDay: 10), ['m1', 'm2']);
+    await pumpHouse(tester);
+    await tester.tap(find.text('Kasım elektrik'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Her ayın 10. günü tekrarlanır'), findsOneWidget);
+    await tester.tap(find.text('Durdur'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tekrar durdurulsun mu?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Durdur'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Her ayın 10. günü tekrarlanır'), findsNothing);
+    expect(bills.bills.single.repeatDay, isNull);
   });
 
   testWidgets('a paid bill has no edit button', (tester) async {

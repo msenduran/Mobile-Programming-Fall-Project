@@ -6,6 +6,10 @@ enum BillCategory { rent, electricity, water, gas, internet, other }
 /// The amount is split between members as [BillShare]s. [paidBy] is the
 /// member who paid the whole bill to the landlord or the company; until they
 /// do, it is null. The other members then owe their share to [paidBy].
+///
+/// A bill with a [repeatDay] (e.g. rent) comes back every month: when its
+/// due day has passed, next month's copy is added (see
+/// `domain/monthly_repeat.dart`).
 class Bill {
   const Bill({
     required this.id,
@@ -17,6 +21,7 @@ class Bill {
     required this.createdBy,
     required this.createdAt,
     this.paidBy,
+    this.repeatDay,
   });
 
   final String id;
@@ -31,7 +36,14 @@ class Bill {
   final String createdBy;
   final DateTime createdAt;
 
+  /// The day of the month (1-31) the bill comes back on, or null if it
+  /// doesn't repeat. In shorter months the last day of the month is used,
+  /// so a bill on the 31st is due on 28 February and on 31 March again.
+  final int? repeatDay;
+
   bool get isPaid => paidBy != null;
+
+  bool get repeatsMonthly => repeatDay != null;
 
   /// Converts the bill to a row of the `bills` table.
   Map<String, Object?> toMap() => {
@@ -44,6 +56,7 @@ class Bill {
     'paid_by': paidBy,
     'created_by': createdBy,
     'created_at': createdAt.millisecondsSinceEpoch,
+    'repeat_day': repeatDay,
   };
 
   /// Creates a bill from a row of the `bills` table.
@@ -63,5 +76,7 @@ class Bill {
       map['created_at'] as int,
       isUtc: true,
     ),
+    // Missing in bills saved before monthly bills existed.
+    repeatDay: map['repeat_day'] as int?,
   );
 }

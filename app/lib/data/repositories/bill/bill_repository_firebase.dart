@@ -110,6 +110,38 @@ class BillRepositoryFirebase implements BillRepository {
     _send(FirestoreDocs.bills(_firestore, bill.houseId).doc(billId).delete());
   }
 
+  /// The copies are made in SQLite first, then sent. Two phones that open
+  /// the app at the same time make the same copy with the same id, so it is
+  /// still one bill. A phone that was offline for a while could send its
+  /// copy late, after a housemate already paid the one in Firestore: the
+  /// Firestore rules refuse that write (`created_at` can't change), so the
+  /// payment is kept.
+  @override
+  Future<void> createMonthlyCopies(String houseId) async {
+    final repeats = await _local.createMonthlyCopies(houseId);
+    final bills = FirestoreDocs.bills(_firestore, houseId);
+    for (final (:from, :next) in repeats) {
+      if (next != null) {
+        final shares = await _local.getShares(next.id);
+        _send(bills.doc(next.id).set(FirestoreDocs.billToDoc(next, shares)));
+      }
+      _send(bills.doc(from.id).update({'repeat_day': null}));
+    }
+  }
+
+  @override
+  Future<void> stopRepeating(String billId) async {
+    final bill = await _local.getBill(billId);
+    await _local.stopRepeating(billId);
+    if (bill == null) return;
+    _send(
+      FirestoreDocs.bills(
+        _firestore,
+        bill.houseId,
+      ).doc(billId).update({'repeat_day': null}),
+    );
+  }
+
   @override
   Stream<void> get changes => _sync.changes;
 

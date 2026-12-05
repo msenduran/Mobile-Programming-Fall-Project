@@ -151,8 +151,8 @@ Tables (database version 1, defined in `app_database.dart`):
 | Table | Main columns | Model |
 |---|---|---|
 | `houses` | `id`, `name`, `invite_code` (unique), `created_at` | `House` |
-| `members` | `id`, `house_id`, `name`, `created_at` | `Member` |
-| `bills` | `id`, `house_id`, `title`, `category`, `amount_kurus`, `due_date`, `paid_by` (null = not paid yet), `created_by`, `created_at` | `Bill` |
+| `members` | `id`, `house_id`, `name`, `created_at`, `user_id`, `left_at` (null = still lives there) | `Member` |
+| `bills` | `id`, `house_id`, `title`, `category`, `amount_kurus`, `due_date`, `paid_by` (null = not paid yet), `created_by`, `created_at`, `repeat_day` (null = not a monthly bill) | `Bill` |
 | `bill_shares` | `bill_id` + `member_id` (primary key), `amount_kurus`, `paid_at` (null = still owes) | `BillShare` |
 
 Chat messages are not in SQLite. They are only in Firestore, at
@@ -167,6 +167,30 @@ counts as paid. Shares are made with `splitBill` in `utils/money.dart`: by defau
 bill. On the add bill form the members can also type their own amounts ("custom amounts", e.g. the
 bigger room pays more rent); `splitBill` then rejects them unless they are all positive and add up
 to the bill. Debts are calculated from the shares, so they work the same for both.
+
+Monthly bills (rent, internet): a bill with a `repeat_day` comes back every month on that day
+(the last day of the month in shorter months). When the Bills tab loads, `createMonthlyCopies`
+adds next month's copy of every monthly bill whose due day has passed, split like the original and
+unpaid; which copies to make is decided in `domain/monthly_repeat.dart`. Only the newest bill of a
+series repeats: the old one gets `repeat_day = NULL` when its copy is made, so "stop repeating" only
+changes one bill and a deleted copy is not made again. The copy's id is made from the old bill's id
+and the month (`idFrom`, a version 5 UUID), so two phones that make it at the same time make the
+same bill. The Firestore rules don't let an update change `created_at`, so a phone that comes
+online late can't write its copy over one a housemate already paid.
+
+Leaving a house (Settings): a member can only leave when nothing about money is open between
+them and the house: no debts either way, no unpaid bill with their share still open, and no monthly
+bill they are in (`domain/leave_check.dart`). The member is not deleted, because old bills still
+show their name: `left_at` is set, and `SessionViewModel.members` only lists members who still live
+there. In Firestore the user is also taken out of the house's `member_uids`, so they can no longer
+read it, and the copy on the phone is deleted. Joining again with the invite code brings back the
+same member.
+
+The Firestore rules (`app/firestore.rules`) let a user change `member_uids` only for themselves
+(join or leave) and a member's `left_at` only on their own member. They are tested against the
+local Firestore emulator in `app/firestore_test/` (`npm install` once, then `npm test` there;
+needs Java and the Firebase CLI). The tests use the project id `demo-ogrenci-evim`, so they can
+never reach the real project.
 
 Deleting a house deletes its members, bills and shares (`ON DELETE CASCADE`). Balances ("who owes
 whom") are calculated from `bills` and `bill_shares`; they are not stored.

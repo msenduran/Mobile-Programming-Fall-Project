@@ -181,6 +181,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billDueDateLabel => 'Due date';
 
   @override
+  String get repeatMonthlyLabel => 'Repeat every month';
+
+  @override
+  String get repeatMonthlyHint =>
+      'When the due day has passed, next month\'s bill is added by itself';
+
+  @override
+  String billRepeatsMonthly(int day) {
+    return 'Repeats every month on day $day';
+  }
+
+  @override
+  String get stopRepeatingButton => 'Stop';
+
+  @override
+  String get stopRepeatingTitle => 'Stop repeating?';
+
+  @override
+  String get stopRepeatingMessage =>
+      'This bill will no longer be added by itself in the coming months. Bills added before stay.';
+
+  @override
   String get billSharedByLabel => 'Shared by';
 
   @override
@@ -334,6 +356,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutButton => 'Sign out';
+
+  @override
+  String get leaveHouseButton => 'Leave the house';
+
+  @override
+  String get leaveHouseTitle => 'Leave the house?';
+
+  @override
+  String leaveHouseMessage(String house) {
+    return 'You leave $house and the house is removed from this phone. Your name stays on old bills. You can join again with the invite code.';
+  }
+
+  @override
+  String get cannotLeaveTitle => 'You can\'t leave yet';
+
+  @override
+  String get cannotLeaveIntro => 'Before leaving, these need to be settled:';
+
+  @override
+  String cannotLeaveOwes(String amount) {
+    return 'You owe your housemates $amount';
+  }
+
+  @override
+  String cannotLeaveOwed(String amount) {
+    return 'Your housemates owe you $amount';
+  }
+
+  @override
+  String cannotLeaveUnpaid(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You have a share in $count unpaid bills',
+      one: 'You have a share in 1 unpaid bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cannotLeaveMonthly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You are in $count monthly bills: stop them repeating first',
+      one: 'You are in 1 monthly bill: stop it repeating first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get okButton => 'OK';
 
   @override
   String get signOutMessage =>

@@ -28,6 +28,19 @@ service cloud.firestore {
         && request.auth.uid in getAfter(houseDoc(houseId)).data.member_uids;
     }
 
+    // member_uids after == before + me.
+    function onlyAddsMe(before, after) {
+      return after.hasAll(before)
+        && after.removeAll(before).hasOnly([request.auth.uid]);
+    }
+
+    // member_uids after == before - me, and I was in it.
+    function onlyRemovesMe(before, after) {
+      return before.hasAll(after)
+        && before.removeAll(after).hasOnly([request.auth.uid])
+        && request.auth.uid in before;
+    }
+
     match /houses/{houseId} {
       allow read: if signedIn() && request.auth.uid in resource.data.member_uids;
 
@@ -36,13 +49,14 @@ service cloud.firestore {
         && request.resource.data.id == houseId
         && request.resource.data.member_uids == [request.auth.uid];
 
-      // Joining with an invite code: the only allowed change is adding
-      // yourself to member_uids. Nobody can remove others or rename the house.
+      // The only allowed change is to member_uids, and only for yourself:
+      // adding yourself (joining with an invite code) or taking yourself out
+      // (leaving the house). Nobody can add or remove others or rename the
+      // house.
       allow update: if signedIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_uids'])
-        && request.resource.data.member_uids.hasAll(resource.data.member_uids)
-        && request.resource.data.member_uids.removeAll(resource.data.member_uids)
-             .hasOnly([request.auth.uid]);
+        && (onlyAddsMe(resource.data.member_uids, request.resource.data.member_uids)
+            || onlyRemovesMe(resource.data.member_uids, request.resource.data.member_uids));
 
       allow delete: if false;
 
@@ -53,14 +67,28 @@ service cloud.firestore {
           && request.resource.data.id == memberId
           && request.resource.data.house_id == houseId
           && request.resource.data.user_id == request.auth.uid;
-        allow update, delete: if false;
+        // Leaving (left_at set) or coming back (left_at null): only on your
+        // own member, and nothing else of it changes. Members are never
+        // deleted, so old bills keep their names.
+        allow update: if signedIn()
+          && resource.data.user_id == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['left_at']);
+        allow delete: if false;
       }
 
       match /bills/{billId} {
         allow read, delete: if isMember(houseId);
-        allow create, update: if isMemberAfter(houseId)
+        allow create: if isMemberAfter(houseId)
           && request.resource.data.id == billId
           && request.resource.data.house_id == houseId;
+        // created_at never changes. This also stops a phone that was offline
+        // from writing its copy of a monthly bill over the one a housemate
+        // already made (and maybe paid): both have the same id, but not the
+        // same created_at.
+        allow update: if isMemberAfter(houseId)
+          && request.resource.data.id == billId
+          && request.resource.data.house_id == houseId
+          && request.resource.data.created_at == resource.data.created_at;
       }
 
       // Chat. Members read the messages of their house and write only as

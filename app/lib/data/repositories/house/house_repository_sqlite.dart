@@ -124,11 +124,24 @@ class HouseRepositorySqlite implements HouseRepository {
     final rows = await db.query(
       'members',
       columns: ['house_id'],
-      where: 'user_id = ?',
+      where: 'user_id = ? AND left_at IS NULL',
       whereArgs: [userId],
       limit: 1,
     );
     return rows.isEmpty ? null : rows.first['house_id'] as String;
+  }
+
+  /// Everything is on this phone, so the member is only marked as left; the
+  /// other members' data stays.
+  @override
+  Future<void> leaveHouse(String houseId, String memberId) async {
+    final db = await _appDatabase.database;
+    await db.update(
+      'members',
+      {'left_at': DateTime.now().toUtc().millisecondsSinceEpoch},
+      where: 'id = ? AND house_id = ?',
+      whereArgs: [memberId, houseId],
+    );
   }
 
   // Everything is on this phone, so there is nothing to sync.
