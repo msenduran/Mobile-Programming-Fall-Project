@@ -21,10 +21,18 @@ class FakeBillRepository implements BillRepository {
   void changedElsewhere() => _changes.add(null);
 
   @override
-  Future<void> addBill(Bill bill, List<String> memberIds) async {
+  Future<void> addBill(
+    Bill bill,
+    List<String> memberIds, {
+    List<int>? amountsKurus,
+  }) async {
     if (memberIds.isEmpty) throw ArgumentError('no members');
+    final amounts = splitBill(
+      bill.amountKurus,
+      memberIds.length,
+      customKurus: amountsKurus,
+    );
     bills.add(bill);
-    final amounts = splitEvenly(bill.amountKurus, memberIds.length);
     for (var i = 0; i < memberIds.length; i++) {
       shares.add(
         BillShare(
@@ -38,12 +46,18 @@ class FakeBillRepository implements BillRepository {
   }
 
   @override
-  Future<void> updateBill(Bill bill, List<String> memberIds) async {
+  Future<void> updateBill(
+    Bill bill,
+    List<String> memberIds, {
+    List<int>? amountsKurus,
+  }) async {
     final index = bills.indexWhere((b) => b.id == bill.id && !b.isPaid);
     final sharePaid = shares.any((s) => s.billId == bill.id && s.isPaid);
     if (index < 0 || sharePaid) throw StateError('Bill is paid or deleted');
+    // Checked first, so a wrong split leaves the old bill as it was.
+    splitBill(bill.amountKurus, memberIds.length, customKurus: amountsKurus);
     await deleteBill(bill.id);
-    await addBill(bill, memberIds);
+    await addBill(bill, memberIds, amountsKurus: amountsKurus);
   }
 
   @override

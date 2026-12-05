@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogrenci_evim/data/repositories/bill/bill_repository.dart';
 import 'package:ogrenci_evim/data/repositories/bill/bill_repository_sqlite.dart';
 import 'package:ogrenci_evim/data/services/database/app_database.dart';
+import 'package:ogrenci_evim/domain/debt_calculator.dart';
 import 'package:ogrenci_evim/domain/models/bill.dart';
+import 'package:ogrenci_evim/domain/models/debt.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../services/fake_notification_service.dart';
@@ -102,6 +104,102 @@ void main() {
       expect(await repository.getBills('h1'), isEmpty);
       expect(await repository.getShares('b1'), isEmpty);
       expect(notifications.scheduled, isEmpty);
+    });
+  });
+
+  group('custom split', () {
+    // The bigger room (Ayşe) pays more of the 9000 TL rent.
+    const amounts = [400000, 250000, 250000];
+
+    test('saves the amount each member pays', () async {
+      await repository.addBill(
+        bill('rent', amountKurus: 900000),
+        members,
+        amountsKurus: amounts,
+      );
+
+      final shares = await repository.getShares('rent');
+      expect(shares.map((s) => s.memberId), members);
+      expect(shares.map((s) => s.amountKurus), amounts);
+    });
+
+    test('rejects amounts that do not add up and saves nothing', () async {
+      final add = repository.addBill(
+        bill('rent', amountKurus: 900000),
+        members,
+        amountsKurus: [400000, 250000, 200000],
+      );
+
+      await expectLater(add, throwsArgumentError);
+      expect(await repository.getBills('h1'), isEmpty);
+      expect(await repository.getShares('rent'), isEmpty);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('debts follow the uneven shares', () async {
+      await repository.addBill(
+        bill('rent', amountKurus: 900000, paidBy: 'mehmet'),
+        members,
+        amountsKurus: amounts,
+      );
+
+      final debts = calculateDebts(
+        await repository.getBills('h1'),
+        await repository.getShares('rent'),
+      );
+      expect(debts, [
+        const Debt(
+          fromMemberId: 'ayse',
+          toMemberId: 'mehmet',
+          amountKurus: 400000,
+        ),
+        const Debt(
+          fromMemberId: 'samet',
+          toMemberId: 'mehmet',
+          amountKurus: 250000,
+        ),
+      ]);
+    });
+
+    test('editing can switch between an even and a custom split', () async {
+      await repository.addBill(bill('rent', amountKurus: 900000), members);
+      await repository.updateBill(
+        bill('rent', amountKurus: 900000),
+        members,
+        amountsKurus: amounts,
+      );
+      expect(
+        (await repository.getShares('rent')).map((s) => s.amountKurus),
+        amounts,
+      );
+
+      await repository.updateBill(bill('rent', amountKurus: 900000), members);
+      expect((await repository.getShares('rent')).map((s) => s.amountKurus), [
+        300000,
+        300000,
+        300000,
+      ]);
+    });
+
+    test('a wrong edit keeps the old shares', () async {
+      await repository.addBill(
+        bill('rent', amountKurus: 900000),
+        members,
+        amountsKurus: amounts,
+      );
+
+      final update = repository.updateBill(
+        bill('rent', amountKurus: 1000000),
+        members,
+        amountsKurus: amounts,
+      );
+
+      await expectLater(update, throwsArgumentError);
+      expect((await repository.getBills('h1')).single.amountKurus, 900000);
+      expect(
+        (await repository.getShares('rent')).map((s) => s.amountKurus),
+        amounts,
+      );
     });
   });
 

@@ -23,9 +23,15 @@ class BillRepositoryFirebase implements BillRepository {
   final HouseSyncService _sync;
 
   @override
-  Future<void> addBill(Bill bill, List<String> memberIds) async {
-    // The SQLite version splits the amount and checks the member ids.
-    await _local.addBill(bill, memberIds);
+  Future<void> addBill(
+    Bill bill,
+    List<String> memberIds, {
+    List<int>? amountsKurus,
+  }) async {
+    // The SQLite version splits the amount and checks the member ids and
+    // amounts. The shares are sent with their amounts, so the other phones
+    // get the same split.
+    await _local.addBill(bill, memberIds, amountsKurus: amountsKurus);
     final shares = await _local.getShares(bill.id);
     _send(
       FirestoreDocs.bills(
@@ -36,8 +42,12 @@ class BillRepositoryFirebase implements BillRepository {
   }
 
   @override
-  Future<void> updateBill(Bill bill, List<String> memberIds) async {
-    await _local.updateBill(bill, memberIds);
+  Future<void> updateBill(
+    Bill bill,
+    List<String> memberIds, {
+    List<int>? amountsKurus,
+  }) async {
+    await _local.updateBill(bill, memberIds, amountsKurus: amountsKurus);
     final shares = await _local.getShares(bill.id);
     // paid_by is left out: if a housemate pays the bill at the same moment,
     // this edit must not make it unpaid again.

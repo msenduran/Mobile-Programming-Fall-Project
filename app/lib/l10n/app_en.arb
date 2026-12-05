@@ -59,6 +59,40 @@
   "amountInvalid": "Enter a valid amount",
   "amountNotPositive": "The amount must be more than zero",
   "noMemberSelected": "Choose at least one person",
+  "billSplitLabel": "How to split",
+  "billSplitEqual": "Equally",
+  "billSplitCustom": "Custom amounts",
+  "shareAmountsLeft": "{amount} left to share",
+  "@shareAmountsLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺250,00"
+      }
+    }
+  },
+  "shareAmountsOver": "The shares are {amount} over the bill",
+  "@shareAmountsOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "₺250,00"
+      }
+    }
+  },
+  "shareAmountsMismatch": "The shares add up to {sum} but the bill is {total}",
+  "@shareAmountsMismatch": {
+    "placeholders": {
+      "sum": {
+        "type": "String",
+        "example": "₺900,00"
+      },
+      "total": {
+        "type": "String",
+        "example": "₺1.000,00"
+      }
+    }
+  },
   "saveButton": "Save",
   "billUnpaid": "Not paid",
   "billPaidBy": "Paid by {name}",

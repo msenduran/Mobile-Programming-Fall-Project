@@ -31,7 +31,9 @@ class AddBillViewModel extends ChangeNotifier {
   bool _isSaving = false;
   bool get isSaving => _isSaving;
 
-  /// Saves the bill and splits it evenly between [memberIds].
+  /// Saves the bill and splits it between [memberIds]: evenly, or with
+  /// [amountsKurus] (one amount per member, in the same order) when the
+  /// members pay different amounts.
   ///
   /// [dueDay] is the day picked in the date picker. It is saved as noon on
   /// that day in local time, so the day doesn't change when it is converted
@@ -42,6 +44,7 @@ class AddBillViewModel extends ChangeNotifier {
     required int amountKurus,
     required DateTime dueDay,
     required List<String> memberIds,
+    List<int>? amountsKurus,
   }) async {
     _isSaving = true;
     notifyListeners();
@@ -58,8 +61,16 @@ class AddBillViewModel extends ChangeNotifier {
         createdAt: old?.createdAt ?? _clock().toUtc(),
       );
       old == null
-          ? await _repository.addBill(bill, memberIds)
-          : await _repository.updateBill(bill, memberIds);
+          ? await _repository.addBill(
+              bill,
+              memberIds,
+              amountsKurus: amountsKurus,
+            )
+          : await _repository.updateBill(
+              bill,
+              memberIds,
+              amountsKurus: amountsKurus,
+            );
     } finally {
       _isSaving = false;
       notifyListeners();

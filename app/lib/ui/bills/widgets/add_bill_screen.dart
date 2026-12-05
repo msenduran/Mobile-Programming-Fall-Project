@@ -1,18 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/bill/bill_repository.dart';
 import '../../../domain/models/bill.dart';
+import '../../../domain/models/bill_share.dart';
+import '../../../domain/models/member.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/format.dart';
+import '../../../utils/money.dart';
 import '../../core/session_view_model.dart';
 import '../../core/validators.dart';
 import '../view_models/add_bill_view_model.dart';
 import 'bill_category_icon.dart';
 
-/// Route argument that opens [AddBillScreen] in edit mode: the bill and the
-/// members who split it now.
-typedef EditBillArguments = ({Bill bill, Set<String> memberIds});
+/// Route argument that opens [AddBillScreen] in edit mode: the bill and its
+/// shares now (who splits it, and how much each member pays).
+typedef EditBillArguments = ({Bill bill, List<BillShare> shares});
 
 /// Form to add rent or a bill to the current house, or to edit one.
 ///
@@ -58,6 +62,18 @@ class _AddBillFormState extends State<_AddBillForm> {
   /// Ids of the members who split the bill. Everyone is selected at first.
   late final Set<String> _memberIds;
 
+  /// False: the bill is split evenly. True: every selected member's amount
+  /// is typed in, e.g. when the bigger room pays more rent.
+  bool _customSplit = false;
+
+  /// The amount fields of the custom split, one per member, made when first
+  /// needed. A member who is unticked keeps what was typed, in case they are
+  /// ticked again.
+  final _shareAmounts = <String, TextEditingController>{};
+
+  TextEditingController _shareAmount(String memberId) =>
+      _shareAmounts.putIfAbsent(memberId, TextEditingController.new);
+
   @override
   void initState() {
     super.initState();
@@ -73,7 +89,12 @@ class _AddBillFormState extends State<_AddBillForm> {
     _title.text = bill.title;
     _category = bill.category;
     _dueDay = DateUtils.dateOnly(bill.dueDate.toLocal());
-    _memberIds = {...edited.memberIds};
+    _memberIds = {for (final share in edited.shares) share.memberId};
+    // If the shares are not what an even split gives, the bill was split
+    // with custom amounts; they are filled in by didChangeDependencies.
+    final amounts = [for (final share in edited.shares) share.amountKurus];
+    final even = splitEvenly(bill.amountKurus, amounts.length);
+    _customSplit = !listEquals(amounts, even);
   }
 
   @override
@@ -83,6 +104,14 @@ class _AddBillFormState extends State<_AddBillForm> {
     if (bill != null && !_amountFilled) {
       final locale = Localizations.localeOf(context).languageCode;
       _amount.text = formatKurusForInput(bill.amountKurus, locale);
+      if (_customSplit) {
+        for (final share in widget.edited!.shares) {
+          _shareAmount(share.memberId).text = formatKurusForInput(
+            share.amountKurus,
+            locale,
+          );
+        }
+      }
       _amountFilled = true;
     }
   }
@@ -94,6 +123,9 @@ class _AddBillFormState extends State<_AddBillForm> {
   void dispose() {
     _title.dispose();
     _amount.dispose();
+    for (final controller in _shareAmounts.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -107,22 +139,54 @@ class _AddBillFormState extends State<_AddBillForm> {
     if (picked != null) setState(() => _dueDay = picked);
   }
 
+  /// Ids of the ticked members in house order, not in the order they were
+  /// ticked.
+  List<String> _selectedIds(List<Member> members) => [
+    for (final member in members)
+      if (_memberIds.contains(member.id)) member.id,
+  ];
+
+  /// Switches between an even and a custom split. When switching to custom
+  /// for the first time, the fields start with the even split, so only the
+  /// amounts that differ have to be changed.
+  void _setCustomSplit(bool custom) {
+    setState(() => _customSplit = custom);
+    final total = parseKurus(_amount.text);
+    final ids = _selectedIds(context.read<SessionViewModel>().members);
+    final empty = ids.every((id) => _shareAmount(id).text.isEmpty);
+    if (!custom || total == null || total <= 0 || ids.isEmpty || !empty) {
+      return;
+    }
+    final locale = Localizations.localeOf(context).languageCode;
+    final amounts = splitEvenly(total, ids.length);
+    for (var i = 0; i < ids.length; i++) {
+      _shareAmount(ids[i]).text = formatKurusForInput(amounts[i], locale);
+    }
+  }
+
+  /// The typed custom amounts of the ticked members, or null while one of
+  /// them is empty or not a number.
+  List<int>? _typedShareAmounts(List<String> ids) {
+    final amounts = [for (final id in ids) parseKurus(_shareAmount(id).text)];
+    if (amounts.contains(null)) return null;
+    return amounts.cast<int>();
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
     final members = context.read<SessionViewModel>().members;
     final l10n = AppLocalizations.of(context);
+    final ids = _selectedIds(members);
     try {
       await context.read<AddBillViewModel>().save(
         title: _title.text,
         category: _category,
         amountKurus: parseKurus(_amount.text)!,
         dueDay: _dueDay,
-        // Keep the members in house order, not in the order they were ticked.
-        memberIds: [
-          for (final member in members)
-            if (_memberIds.contains(member.id)) member.id,
-        ],
+        memberIds: ids,
+        // The form checked that they add up to the bill.
+        amountsKurus: _customSplit ? _typedShareAmounts(ids) : null,
       );
       if (mounted) Navigator.pop(context);
     } catch (_) {
@@ -138,6 +202,72 @@ class _AddBillFormState extends State<_AddBillForm> {
     if (kurus == null) return l10n.amountInvalid;
     if (kurus <= 0) return l10n.amountNotPositive;
     return null;
+  }
+
+  /// One amount field per ticked member, and below them how much of the bill
+  /// is still not shared. Saving is only allowed when that is zero.
+  List<Widget> _customSplitFields(
+    List<Member> members,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final ids = _selectedIds(members);
+    final total = parseKurus(_amount.text);
+    final typed = _typedShareAmounts(ids);
+    // Null while the total or a share can't be read yet.
+    final left = (total == null || typed == null)
+        ? null
+        : total - sumKurus(typed);
+
+    return [
+      for (final member in members)
+        if (_memberIds.contains(member.id))
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: TextFormField(
+              key: ValueKey('share-${member.id}'),
+              controller: _shareAmount(member.id),
+              decoration: InputDecoration(labelText: member.name),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              validator: (value) => _validateAmount(value, l10n),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+      const SizedBox(height: 8),
+      // FormField so a wrong total is shown like the other errors.
+      FormField<void>(
+        validator: (_) => (left == null || left == 0)
+            ? null
+            : l10n.shareAmountsMismatch(
+                formatKurus(sumKurus(typed!), locale),
+                formatKurus(total!, locale),
+              ),
+        builder: (field) {
+          final theme = Theme.of(context);
+          final String? text;
+          if (field.errorText != null) {
+            text = field.errorText;
+          } else if (left == null || left == 0) {
+            text = null;
+          } else if (left > 0) {
+            text = l10n.shareAmountsLeft(formatKurus(left, locale));
+          } else {
+            text = l10n.shareAmountsOver(formatKurus(-left, locale));
+          }
+          if (text == null) return const SizedBox.shrink();
+          return Text(
+            text,
+            style: TextStyle(
+              color: field.hasError
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+          );
+        },
+      ),
+    ];
   }
 
   @override
@@ -197,6 +327,8 @@ class _AddBillFormState extends State<_AddBillForm> {
                 decimal: true,
               ),
               validator: (value) => _validateAmount(value, l10n),
+              // The custom split shows how much is left to share.
+              onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 8),
             ListTile(
@@ -242,6 +374,22 @@ class _AddBillFormState extends State<_AddBillForm> {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.billSplitLabel,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(value: false, label: Text(l10n.billSplitEqual)),
+                ButtonSegment(value: true, label: Text(l10n.billSplitCustom)),
+              ],
+              selected: {_customSplit},
+              onSelectionChanged: (selection) =>
+                  _setCustomSplit(selection.single),
+            ),
+            if (_customSplit) ..._customSplitFields(members, l10n, locale),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: isSaving ? null : _submit,

@@ -145,7 +145,7 @@ class _BillDetailView extends StatelessWidget {
     final viewModel = context.read<BillDetailViewModel>();
     final EditBillArguments arguments = (
       bill: viewModel.bill,
-      memberIds: {for (final share in viewModel.shares) share.memberId},
+      shares: viewModel.shares,
     );
     await Navigator.pushNamed(context, Routes.addBill, arguments: arguments);
     await viewModel.load();

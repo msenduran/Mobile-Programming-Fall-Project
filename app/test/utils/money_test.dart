@@ -24,4 +24,43 @@ void main() {
       expect(() => splitEvenly(1000, 0), throwsArgumentError);
     });
   });
+
+  group('splitBill', () {
+    test('splits evenly when no amounts are given', () {
+      expect(splitBill(10000, 3), [3334, 3333, 3333]);
+    });
+
+    test('keeps custom amounts that add up to the total', () {
+      expect(splitBill(1000000, 2, customKurus: [600000, 400000]), [
+        600000,
+        400000,
+      ]);
+    });
+
+    test('rejects custom amounts that do not add up to the total', () {
+      expect(
+        () => splitBill(1000000, 2, customKurus: [600000, 300000]),
+        throwsArgumentError,
+      );
+      expect(
+        () => splitBill(1000000, 2, customKurus: [600000, 500000]),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects a missing, zero or negative amount', () {
+      expect(
+        () => splitBill(1000000, 3, customKurus: [600000, 400000]),
+        throwsArgumentError,
+      );
+      expect(
+        () => splitBill(1000000, 2, customKurus: [1000000, 0]),
+        throwsArgumentError,
+      );
+      expect(
+        () => splitBill(1000000, 2, customKurus: [1100000, -100000]),
+        throwsArgumentError,
+      );
+    });
+  });
 }

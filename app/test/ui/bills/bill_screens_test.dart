@@ -12,9 +12,13 @@ void main() {
 
   setUp(() => bills = FakeBillRepository());
 
-  /// Opens the app in a house with Ayşe (m1, signed in) and Mehmet (m2).
-  Future<TestWorld> pumpHouse(WidgetTester tester) =>
-      pumpTestApp(tester, setUp: ayseAndMehmet, bills: bills);
+  /// Opens the app in a house with Ayşe (m1, signed in) and Mehmet (m2),
+  /// on a phone-sized screen so the whole add bill form fits.
+  Future<TestWorld> pumpHouse(WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    return pumpTestApp(tester, setUp: ayseAndMehmet, bills: bills);
+  }
 
   testWidgets('shows the empty state when there are no bills', (tester) async {
     await pumpHouse(tester);
@@ -202,6 +206,86 @@ void main() {
     expect(find.text('₺400,00'), findsOneWidget);
     expect(find.text('₺200,00'), findsNWidgets(2));
     expect(bills.bills.single.id, 'b1');
+  });
+
+  testWidgets('splitting a bill with custom amounts', (tester) async {
+    await pumpHouse(tester);
+    await tester.tap(find.text('Fatura ekle'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Aralık kira');
+    await tester.enterText(find.byType(TextFormField).at(1), '10000');
+    await tester.ensureVisible(find.text('Farklı tutarlar'));
+    await tester.tap(find.text('Farklı tutarlar'));
+    await tester.pumpAndSettle();
+
+    // The fields start with the even split.
+    final ayse = find.byKey(const ValueKey('share-m1'));
+    final mehmet = find.byKey(const ValueKey('share-m2'));
+    expect(tester.widget<TextFormField>(ayse).controller!.text, '5000,00');
+    expect(tester.widget<TextFormField>(mehmet).controller!.text, '5000,00');
+
+    // The bigger room pays more; the form shows what is not shared yet.
+    await tester.enterText(ayse, '6000');
+    await tester.pump();
+    expect(find.text('Paylar faturayı ₺1.000,00 aşıyor'), findsOneWidget);
+    await tester.enterText(mehmet, '3000');
+    await tester.pump();
+    expect(find.text('Paylaştırılacak ₺1.000,00 kaldı'), findsOneWidget);
+
+    // Saving is refused until the shares add up to the bill.
+    await tester.ensureVisible(find.text('Kaydet'));
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Payların toplamı ₺9.000,00, fatura ise ₺10.000,00'),
+      findsOneWidget,
+    );
+    expect(bills.bills, isEmpty);
+
+    await tester.enterText(mehmet, '4000');
+    await tester.pump();
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aralık kira'), findsOneWidget);
+    expect(bills.shares.map((s) => s.amountKurus), [600000, 400000]);
+  });
+
+  testWidgets('a bill with custom amounts opens with them in edit mode', (
+    tester,
+  ) async {
+    await bills.addBill(
+      testBill(amountKurus: 1000000),
+      ['m1', 'm2'],
+      amountsKurus: [600000, 400000],
+    );
+    await pumpHouse(tester);
+    await tester.tap(find.text('Kasım elektrik'));
+    await tester.pumpAndSettle();
+
+    // The detail screen shows each member's own amount.
+    expect(find.text('₺6.000,00'), findsOneWidget);
+    expect(find.text('₺4.000,00'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Faturayı düzenle'));
+    await tester.pumpAndSettle();
+
+    final ayse = find.byKey(const ValueKey('share-m1'));
+    final mehmet = find.byKey(const ValueKey('share-m2'));
+    expect(tester.widget<TextFormField>(ayse).controller!.text, '6000,00');
+    expect(tester.widget<TextFormField>(mehmet).controller!.text, '4000,00');
+
+    // Back to an even split.
+    await tester.ensureVisible(find.text('Eşit'));
+    await tester.tap(find.text('Eşit'));
+    await tester.pumpAndSettle();
+    expect(ayse, findsNothing);
+    await tester.ensureVisible(find.text('Kaydet'));
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+
+    expect(bills.shares.map((s) => s.amountKurus), [500000, 500000]);
   });
 
   testWidgets('a paid bill has no edit button', (tester) async {

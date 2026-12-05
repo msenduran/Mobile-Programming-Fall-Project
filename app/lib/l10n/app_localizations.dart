@@ -452,6 +452,42 @@ abstract class AppLocalizations {
   /// **'En az bir kişi seç'**
   String get noMemberSelected;
 
+  /// No description provided for @billSplitLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nasıl bölünsün'**
+  String get billSplitLabel;
+
+  /// No description provided for @billSplitEqual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşit'**
+  String get billSplitEqual;
+
+  /// No description provided for @billSplitCustom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı tutarlar'**
+  String get billSplitCustom;
+
+  /// No description provided for @shareAmountsLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaştırılacak {amount} kaldı'**
+  String shareAmountsLeft(String amount);
+
+  /// No description provided for @shareAmountsOver.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylar faturayı {amount} aşıyor'**
+  String shareAmountsOver(String amount);
+
+  /// No description provided for @shareAmountsMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Payların toplamı {sum}, fatura ise {total}'**
+  String shareAmountsMismatch(String sum, String total);
+
   /// No description provided for @saveButton.
   ///
   /// In tr, this message translates to:

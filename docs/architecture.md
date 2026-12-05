@@ -162,8 +162,11 @@ offline too.
 
 How a bill is paid: one member pays the whole bill and becomes `paid_by`. Every other member then
 owes their share to that member until their `bill_shares.paid_at` is set. The payer's own share
-counts as paid. Shares are made with `splitEvenly` in `utils/money.dart`, which gives leftover
-kuruş to the first members so the shares always add up to the bill.
+counts as paid. Shares are made with `splitBill` in `utils/money.dart`: by default it calls
+`splitEvenly`, which gives leftover kuruş to the first members so the shares always add up to the
+bill. On the add bill form the members can also type their own amounts ("custom amounts", e.g. the
+bigger room pays more rent); `splitBill` then rejects them unless they are all positive and add up
+to the bill. Debts are calculated from the shares, so they work the same for both.
 
 Deleting a house deletes its members, bills and shares (`ON DELETE CASCADE`). Balances ("who owes
 whom") are calculated from `bills` and `bill_shares`; they are not stored.
