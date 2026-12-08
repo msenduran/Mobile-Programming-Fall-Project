@@ -74,6 +74,32 @@ function leave(db, memberId, uid) {
     .commit();
 }
 
+describe('chore rota', () => {
+  const path = 'houses/h1/chores/c1';
+  const week = 604800000;
+  const monday = 345600000;
+  function chore() {
+    const start = monday + Math.floor((Date.now() - monday) / week) * week;
+    return {id: 'c1', house_id: 'h1', name: 'Bathroom', member_order: ['m1','m2'],
+      start_date: start, last_done_by: null, last_done_at: null};
+  }
+  it('members share chores, only on-duty member can complete once', async () => {
+    await assertSucceeds(setDoc(doc(as('ayse'), path), chore()));
+    await assertSucceeds(getDoc(doc(as('mehmet'), path)));
+    await assertFails(updateDoc(doc(as('mehmet'), path), {last_done_by: 'm2', last_done_at: Date.now()}));
+    await assertFails(updateDoc(doc(as('mehmet'), path), {last_done_by: 'm1', last_done_at: Date.now()}));
+    await assertSucceeds(updateDoc(doc(as('ayse'), path), {last_done_by: 'm1', last_done_at: Date.now()}));
+    await assertFails(updateDoc(doc(as('ayse'), path), {last_done_by: 'm1', last_done_at: Date.now()}));
+  });
+  it('outsiders cannot read or write, and members cannot change the rota', async () => {
+    await assertFails(setDoc(doc(as('zeynep'), path), chore()));
+    await assertSucceeds(setDoc(doc(as('ayse'), path), chore()));
+    await assertFails(getDoc(doc(as('zeynep'), path)));
+    await assertFails(updateDoc(doc(as('zeynep'), path), {last_done_by: 'm1', last_done_at: Date.now()}));
+    await assertFails(updateDoc(doc(as('mehmet'), path), {member_order: ['m2','m1']}));
+  });
+});
+
 describe('leaving a house', () => {
   it('a member can leave', async () => {
     await assertSucceeds(leave(as('ayse'), 'm1', 'ayse'));

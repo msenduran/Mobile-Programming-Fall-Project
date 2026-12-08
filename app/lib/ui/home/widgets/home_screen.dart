@@ -50,6 +50,11 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.settings),
             onPressed: () => Navigator.pushNamed(context, Routes.settings),
           ),
+          IconButton(
+            tooltip: l10n.choresTitle,
+            icon: const Icon(Icons.cleaning_services_outlined),
+            onPressed: () => Navigator.pushNamed(context, Routes.chores),
+          ),
         ],
       ),
       body: _tabs[_selectedTab],

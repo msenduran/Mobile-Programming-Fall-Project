@@ -8,6 +8,8 @@ import '../data/repositories/auth/auth_repository_firebase.dart';
 import '../data/repositories/bill/bill_repository.dart';
 import '../data/repositories/bill/bill_repository_firebase.dart';
 import '../data/repositories/bill/bill_repository_sqlite.dart';
+import '../data/repositories/chore/chore_repository.dart';
+import '../data/repositories/chore/chore_repository_firebase.dart';
 import '../data/repositories/chat/chat_repository.dart';
 import '../data/repositories/chat/chat_repository_firebase.dart';
 import '../data/repositories/house/house_repository.dart';
@@ -54,6 +56,9 @@ List<SingleChildWidget> providers(NotificationService notificationService) => [
       context.read<LocalCache>(),
       context.read<HouseSyncService>(),
     ),
+  ),
+  Provider<ChoreRepository>(
+    create: (_) => ChoreRepositoryFirebase(FirebaseFirestore.instance),
   ),
   Provider<BillRepository>(
     create: (context) => BillRepositoryFirebase(

@@ -259,6 +259,15 @@
       }
     }
   },
+  "choresTitle": "Ev işleri",
+  "choreName": "Görev adı",
+  "choreAdd": "Görev ekle",
+  "choresEmpty": "Henüz ev işi yok",
+  "choreThisWeek": "Bu hafta",
+  "choreDone": "Yapıldı",
+  "choreCompleted": "Bu hafta tamamlandı",
+  "choreNoDuty": "Görevli yok",
+  "choreMemberLeft": "evden ayrıldı",
   "spendingByCategory": "Kategorilere göre",
   "spendingEmptyTitle": "Bu ay fatura yok",
   "spendingEmptyMessage": "Son ödeme tarihi bu ayda olan faturalar burada toplanır.",

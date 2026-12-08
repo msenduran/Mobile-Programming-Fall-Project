@@ -27,6 +27,10 @@ abstract final class FirestoreDocs {
     String houseId,
   ) => house(db, houseId).collection('members');
 
+  static CollectionReference<Map<String, dynamic>> chores(
+    FirebaseFirestore db,
+    String houseId,
+  ) => house(db, houseId).collection('chores');
   static CollectionReference<Map<String, dynamic>> bills(
     FirebaseFirestore db,
     String houseId,

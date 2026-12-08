@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../ui/balances/widgets/spending_summary_screen.dart';
 import '../ui/bills/widgets/add_bill_screen.dart';
 import '../ui/bills/widgets/bill_detail_screen.dart';
+import '../ui/chores/widgets/chore_screen.dart';
 import '../ui/home/widgets/root_screen.dart';
 import '../ui/house/widgets/create_house_screen.dart';
 import '../ui/house/widgets/join_house_screen.dart';
@@ -27,6 +28,7 @@ abstract final class Routes {
   /// Monthly spending summary with a chart, opened from the Balances tab.
   static const spendingSummary = '/balances/spending';
 
+  static const chores = '/chores';
   static final Map<String, WidgetBuilder> table = {
     home: (context) => const RootScreen(),
     createHouse: (context) => const CreateHouseScreen(),
@@ -34,6 +36,7 @@ abstract final class Routes {
     settings: (context) => const SettingsScreen(),
     addBill: (context) => const AddBillScreen(),
     billDetail: (context) => const BillDetailScreen(),
+    chores: (context) => const ChoreScreen(),
     spendingSummary: (context) => const SpendingSummaryScreen(),
   };
 }

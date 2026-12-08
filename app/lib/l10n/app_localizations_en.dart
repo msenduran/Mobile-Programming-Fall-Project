@@ -446,6 +446,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get choresTitle => 'Chores';
+
+  @override
+  String get choreName => 'Chore name';
+
+  @override
+  String get choreAdd => 'Add chore';
+
+  @override
+  String get choresEmpty => 'No chores yet';
+
+  @override
+  String get choreThisWeek => 'This week';
+
+  @override
+  String get choreDone => 'Done';
+
+  @override
+  String get choreCompleted => 'Completed this week';
+
+  @override
+  String get choreNoDuty => 'No member assigned';
+
+  @override
+  String get choreMemberLeft => 'left the house';
+
+  @override
   String get spendingByCategory => 'By category';
 
   @override

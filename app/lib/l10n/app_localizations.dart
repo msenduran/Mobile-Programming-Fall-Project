@@ -854,6 +854,60 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 fatura} other{{count} fatura}}'**
   String spendingBillCount(int count);
 
+  /// No description provided for @choresTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev işleri'**
+  String get choresTitle;
+
+  /// No description provided for @choreName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev adı'**
+  String get choreName;
+
+  /// No description provided for @choreAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev ekle'**
+  String get choreAdd;
+
+  /// No description provided for @choresEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz ev işi yok'**
+  String get choresEmpty;
+
+  /// No description provided for @choreThisWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hafta'**
+  String get choreThisWeek;
+
+  /// No description provided for @choreDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapıldı'**
+  String get choreDone;
+
+  /// No description provided for @choreCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hafta tamamlandı'**
+  String get choreCompleted;
+
+  /// No description provided for @choreNoDuty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevli yok'**
+  String get choreNoDuty;
+
+  /// No description provided for @choreMemberLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'evden ayrıldı'**
+  String get choreMemberLeft;
+
   /// No description provided for @spendingByCategory.
   ///
   /// In tr, this message translates to:
