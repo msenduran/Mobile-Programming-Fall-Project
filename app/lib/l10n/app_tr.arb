@@ -264,5 +264,12 @@
   "spendingEmptyMessage": "Son ödeme tarihi bu ayda olan faturalar burada toplanır.",
   "billAllSharesPaid": "Herkes payını ödedi",
   "iPaidRestButton": "Kalanını ben ödedim",
-  "billPayHint": "Faturanın tamamını sen ödediysen üstteki, sadece kendi payını ödediysen alttaki butona bas."
+  "billPayHint": "Faturanın tamamını sen ödediysen üstteki, sadece kendi payını ödediysen alttaki butona bas.",
+  "settingsTheme": "Tema",
+  "settingsThemeSystem": "Sistem",
+  "settingsThemeLight": "Açık",
+  "settingsThemeDark": "Koyu",
+  "settingsLanguage": "Dil",
+  "settingsLanguageTurkish": "Türkçe",
+  "settingsLanguageEnglish": "English"
 }

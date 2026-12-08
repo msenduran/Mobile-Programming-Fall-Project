@@ -7,6 +7,8 @@ import 'package:ogrenci_evim/data/services/preferences_service.dart';
 import 'package:ogrenci_evim/l10n/app_localizations.dart';
 import 'package:ogrenci_evim/routing/routes.dart';
 import 'package:ogrenci_evim/ui/core/session_view_model.dart';
+import 'package:ogrenci_evim/ui/core/app_settings_view_model.dart';
+import 'package:ogrenci_evim/ui/core/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,20 +71,28 @@ Future<TestWorld> pumpTestApp(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider<AppSettingsViewModel>(
+          create: (_) => AppSettingsViewModel(PreferencesService()),
+        ),
         ChangeNotifierProvider<SessionViewModel>.value(value: world.session),
         Provider<BillRepository>.value(value: world.bills),
         Provider<ChatRepository>.value(value: world.chat),
       ],
-      child: MaterialApp(
-        locale: const Locale('tr'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        routes: Routes.table,
+      child: Consumer<AppSettingsViewModel>(
+        builder: (context, settings, _) => MaterialApp(
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: settings.themeMode,
+          locale: settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routes: Routes.table,
+        ),
       ),
     ),
   );

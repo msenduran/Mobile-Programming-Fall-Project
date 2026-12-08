@@ -207,5 +207,12 @@
   "spendingEmptyMessage": "Bills due in this month are added up here.",
   "billAllSharesPaid": "Everyone paid their share",
   "iPaidRestButton": "I paid the rest",
-  "billPayHint": "Paid the whole bill? Use the top button. Paid only your share? Use the one below."
+  "billPayHint": "Paid the whole bill? Use the top button. Paid only your share? Use the one below.",
+  "settingsTheme": "Theme",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguage": "Language",
+  "settingsLanguageTurkish": "Türkçe",
+  "settingsLanguageEnglish": "English"
 }

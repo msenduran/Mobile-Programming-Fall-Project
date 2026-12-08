@@ -7,6 +7,7 @@ import '../../../domain/leave_check.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/format.dart';
 import '../../core/session_view_model.dart';
+import '../../core/app_settings_view_model.dart';
 import '../../house/widgets/invite_code_card.dart';
 import '../view_models/leave_house_view_model.dart';
 
@@ -91,6 +92,8 @@ class _SettingsView extends StatelessWidget {
             ),
             onTap: () => _signOut(context),
           ),
+          const Divider(),
+          const _AppearanceSettings(),
         ],
       ),
     );
@@ -168,6 +171,95 @@ class _SettingsView extends StatelessWidget {
     final session = context.read<SessionViewModel>();
     Navigator.popUntil(context, (route) => route.isFirst);
     await session.signOut();
+  }
+}
+
+class _AppearanceSettings extends StatelessWidget {
+  const _AppearanceSettings();
+
+  Future<void> _choose<T>(
+    BuildContext context,
+    String title,
+    T current,
+    Map<T, String> choices,
+    Future<void> Function(T) save,
+  ) async {
+    final selected = await showDialog<T>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(title),
+        children: [
+          for (final entry in choices.entries)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, entry.key),
+              child: Row(
+                children: [
+                  Icon(
+                    entry.key == current
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(entry.value),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (selected == null || !context.mounted) return;
+    try {
+      await save(selected);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).genericError)),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<AppSettingsViewModel>();
+    final l10n = AppLocalizations.of(context);
+    final themes = {
+      ThemeMode.system: l10n.settingsThemeSystem,
+      ThemeMode.light: l10n.settingsThemeLight,
+      ThemeMode.dark: l10n.settingsThemeDark,
+    };
+    final languages = {
+      const Locale('tr'): l10n.settingsLanguageTurkish,
+      const Locale('en'): l10n.settingsLanguageEnglish,
+    };
+    return Column(
+      children: [
+        ListTile(
+          leading: const Icon(Icons.palette_outlined),
+          title: Text(l10n.settingsTheme),
+          subtitle: Text(themes[settings.themeMode]!),
+          onTap: () => _choose(
+            context,
+            l10n.settingsTheme,
+            settings.themeMode,
+            themes,
+            settings.setThemeMode,
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.language),
+          title: Text(l10n.settingsLanguage),
+          subtitle: Text(languages[settings.locale]!),
+          onTap: () => _choose(
+            context,
+            l10n.settingsLanguage,
+            settings.locale,
+            languages,
+            settings.setLocale,
+          ),
+        ),
+      ],
+    );
   }
 }
 
