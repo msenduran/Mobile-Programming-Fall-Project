@@ -45,17 +45,8 @@ class FakeShoppingRepository implements ShoppingRepository {
   }
 
   @override
-  Future<void> deleteItem(
-    String houseId,
-    String itemId, {
-    bool onlyIfBought = false,
-  }) async {
-    _items.removeWhere(
-      (i) =>
-          i.houseId == houseId &&
-          i.id == itemId &&
-          (!onlyIfBought || i.boughtBy != null),
-    );
+  Future<void> deleteItem(String houseId, String itemId) async {
+    _items.removeWhere((i) => i.houseId == houseId && i.id == itemId);
     _changes.add(null);
   }
 

@@ -7,6 +7,11 @@ import '../../../domain/chore_rotation.dart';
 import '../../../domain/models/chore.dart';
 import '../../../utils/id.dart';
 
+/// State of the chores screen: the house's chores and who is on duty.
+///
+/// It also keeps each rota in step with the house: when someone joins or
+/// leaves, [updateMembers] saves the new member order (see
+/// `choreWithMembers`).
 class ChoreViewModel extends ChangeNotifier {
   ChoreViewModel(
     this._repository, {
@@ -22,6 +27,7 @@ class ChoreViewModel extends ChangeNotifier {
             isLoading = false;
             hasError = false;
             notifyListeners();
+            _matchRotasToMembers();
           },
           onError: (Object error) {
             _chores = [];
@@ -43,6 +49,12 @@ class ChoreViewModel extends ChangeNotifier {
   late final StreamSubscription<List<Chore>> _subscription;
   late final Timer _timer;
   List<Chore> _chores = [];
+  List<String> _memberIds = [];
+
+  /// Chore id -> the members its rota was last saved for. If the server
+  /// refuses a save, the stream brings the old rota back; this stops us from
+  /// sending the same save again and again.
+  final _savedRotas = <String, String>{};
   List<Chore> get chores => List.unmodifiable(_chores);
   bool isLoading = true;
   bool hasError = false;
@@ -87,9 +99,30 @@ class ChoreViewModel extends ChangeNotifier {
 
   Future<void> markDone(Chore chore) async {
     if (!canMarkDone(chore)) return;
-    await _perform(
-      () => _repository.markDone(houseId, chore.id, memberId, _clock()),
-    );
+    await _perform(() => _repository.markDone(chore, memberId, _clock()));
+  }
+
+  Future<void> delete(Chore chore) =>
+      _perform(() => _repository.deleteChore(houseId, chore.id));
+
+  /// Called with the ids of the members still in the house, in the order
+  /// they joined, whenever they change.
+  void updateMembers(List<String> memberIds) {
+    _memberIds = memberIds;
+    _matchRotasToMembers();
+  }
+
+  /// Saves a new rota for every chore whose members differ from the house's.
+  /// After the save the members match, so this doesn't repeat.
+  void _matchRotasToMembers() {
+    if (_memberIds.isEmpty) return;
+    final members = _memberIds.join(',');
+    for (final chore in _chores) {
+      final updated = choreWithMembers(chore, _memberIds, _clock());
+      if (updated == null || _savedRotas[chore.id] == members) continue;
+      _savedRotas[chore.id] = members;
+      _repository.updateRota(updated);
+    }
   }
 
   @override

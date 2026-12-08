@@ -273,6 +273,8 @@
   "choreCompleted": "Bu hafta tamamlandı",
   "choreNoDuty": "Görevli yok",
   "choreMemberLeft": "evden ayrıldı",
+  "choreDeleteTitle": "Ev işi silinsin mi?",
+  "choreDeleteMessage": "Ev işi ve nöbet sırası herkes için silinir.",
   "spendingByCategory": "Kategorilere göre",
   "spendingEmptyTitle": "Bu ay fatura yok",
   "spendingEmptyMessage": "Son ödeme tarihi bu ayda olan faturalar burada toplanır.",

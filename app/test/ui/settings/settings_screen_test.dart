@@ -33,6 +33,12 @@ void main() {
     await tester.tap(find.byTooltip('Ayarlar'));
     await tester.pumpAndSettle();
 
+    // Below theme and language, out of the test screen.
+    await tester.scrollUntilVisible(
+      find.text('Çıkış yap'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Çıkış yap'));
     await tester.pumpAndSettle();
     // The dialog's button.
@@ -101,6 +107,12 @@ void main() {
       );
       await tester.tap(find.byTooltip('Ayarlar'));
       await tester.pumpAndSettle();
+      // Below theme and language, out of the test screen.
+      await tester.scrollUntilVisible(
+        find.text('Evden ayrıl'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.tap(find.text('Evden ayrıl'));
       await tester.pumpAndSettle();
       return world;

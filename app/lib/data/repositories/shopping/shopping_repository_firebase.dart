@@ -1,9 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/shopping_item.dart';
 import '../../services/firestore/firestore_docs.dart';
 import 'shopping_repository.dart';
 
+/// [ShoppingRepository] that keeps the list in Firestore, shared by the
+/// whole house.
+///
+/// Writes are not awaited: without internet Firestore keeps them in a queue
+/// and sends them later, and the list on this phone changes at once (the
+/// [watchItems] stream also shows local writes). This matters in a shop with
+/// bad signal. The security rules check every write when it reaches the
+/// server; a refused write is undone in the stream.
 class ShoppingRepositoryFirebase implements ShoppingRepository {
   ShoppingRepositoryFirebase(this._db);
   final FirebaseFirestore _db;
@@ -20,10 +29,14 @@ class ShoppingRepositoryFirebase implements ShoppingRepository {
           );
 
   @override
-  Future<void> addItem(ShoppingItem item) => FirestoreDocs.shoppingItems(
-    _db,
-    item.houseId,
-  ).doc(item.id).set(item.toMap());
+  Future<void> addItem(ShoppingItem item) async {
+    _send(
+      FirestoreDocs.shoppingItems(
+        _db,
+        item.houseId,
+      ).doc(item.id).set(item.toMap()),
+    );
+  }
 
   @override
   Future<void> toggleBought(
@@ -32,33 +45,21 @@ class ShoppingRepositoryFirebase implements ShoppingRepository {
     String memberId,
     bool bought,
   ) async {
-    final ref = FirestoreDocs.shoppingItems(_db, houseId).doc(itemId);
-    await _db.runTransaction((transaction) async {
-      final snapshot = await transaction.get(ref);
-      if (!snapshot.exists) return;
-      final buyer = snapshot.data()!['bought_by'];
-      if ((buyer != null) == bought) return;
-      transaction.update(ref, {'bought_by': bought ? memberId : null});
-    });
+    _send(
+      FirestoreDocs.shoppingItems(
+        _db,
+        houseId,
+      ).doc(itemId).update({'bought_by': bought ? memberId : null}),
+    );
   }
 
   @override
-  Future<void> deleteItem(
-    String houseId,
-    String itemId, {
-    bool onlyIfBought = false,
-  }) async {
-    final ref = FirestoreDocs.shoppingItems(_db, houseId).doc(itemId);
-    if (!onlyIfBought) {
-      await ref.delete();
-      return;
-    }
-    // Do not remove an item another housemate has just unchecked.
-    await _db.runTransaction((transaction) async {
-      final snapshot = await transaction.get(ref);
-      if (snapshot.exists && snapshot.data()!['bought_by'] != null) {
-        transaction.delete(ref);
-      }
-    });
+  Future<void> deleteItem(String houseId, String itemId) async {
+    _send(FirestoreDocs.shoppingItems(_db, houseId).doc(itemId).delete());
+  }
+
+  /// Sends a write without waiting for the server (see the class comment).
+  void _send(Future<void> write) {
+    write.catchError((Object error) => debugPrint('Firestore error: $error'));
   }
 }
