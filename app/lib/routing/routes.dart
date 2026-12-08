@@ -7,6 +7,7 @@ import '../ui/home/widgets/root_screen.dart';
 import '../ui/house/widgets/create_house_screen.dart';
 import '../ui/house/widgets/join_house_screen.dart';
 import '../ui/settings/widgets/settings_screen.dart';
+import '../ui/shopping/widgets/shopping_screen.dart';
 
 /// Route names and the route table used by [MaterialApp].
 ///
@@ -17,6 +18,7 @@ abstract final class Routes {
   static const createHouse = '/house/create';
   static const joinHouse = '/house/join';
   static const settings = '/settings';
+  static const shopping = '/shopping';
 
   /// Adds a bill, or edits one if the route argument is `EditBillArguments`.
   static const addBill = '/bills/add';
@@ -32,6 +34,7 @@ abstract final class Routes {
     createHouse: (context) => const CreateHouseScreen(),
     joinHouse: (context) => const JoinHouseScreen(),
     settings: (context) => const SettingsScreen(),
+    shopping: (context) => const ShoppingScreen(),
     addBill: (context) => const AddBillScreen(),
     billDetail: (context) => const BillDetailScreen(),
     spendingSummary: (context) => const SpendingSummaryScreen(),

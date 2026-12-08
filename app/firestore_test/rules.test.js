@@ -162,3 +162,25 @@ describe('bills', () => {
     await assertFails(getDoc(doc(as('zeynep'), 'houses/h1/bills/b1')));
   });
 });
+
+describe('shopping items', () => {
+  const path = 'houses/h1/shoppingItems/i1';
+  const item = {id: 'i1', house_id: 'h1', name: 'Milk', added_by: 'm1',
+    bought_by: null, created_at: 1000};
+  it('members can share, buy and remove items', async () => {
+    await assertSucceeds(setDoc(doc(as('ayse'), path), item));
+    await assertSucceeds(getDoc(doc(as('mehmet'), path)));
+    await assertSucceeds(updateDoc(doc(as('mehmet'), path), {bought_by: 'm2'}));
+    await assertSucceeds(deleteDoc(doc(as('ayse'), path)));
+  });
+  it('outsiders and impersonation are denied', async () => {
+    await assertSucceeds(setDoc(doc(as('ayse'), path), item));
+    await assertFails(getDoc(doc(as('zeynep'), path)));
+    await assertFails(updateDoc(doc(as('zeynep'), path), {bought_by: 'm1'}));
+    await assertFails(deleteDoc(doc(as('zeynep'), path)));
+    await assertFails(updateDoc(doc(as('mehmet'), path), {bought_by: 'm1'}));
+    await assertFails(updateDoc(doc(as('mehmet'), path), {house_id: 'h2'}));
+    await assertFails(setDoc(doc(as('zeynep'), 'houses/h1/shoppingItems/i2'),
+      {...item, id: 'i2'}));
+  });
+});

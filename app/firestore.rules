@@ -91,6 +91,32 @@ service cloud.firestore {
           && request.resource.data.created_at == resource.data.created_at;
       }
 
+      match /shoppingItems/{itemId} {
+        function validItem() {
+          return request.resource.data.keys().hasAll(
+            ['id', 'house_id', 'name', 'added_by', 'bought_by', 'created_at'])
+            && request.resource.data.keys().hasOnly(
+            ['id', 'house_id', 'name', 'added_by', 'bought_by', 'created_at'])
+            && request.resource.data.id == itemId
+            && request.resource.data.house_id == houseId
+            && request.resource.data.name is string
+            && request.resource.data.name.size() > 0
+            && request.resource.data.name.size() <= 120
+            && request.resource.data.created_at is int;
+        }
+        function ownMember(memberId) {
+          return memberId is string
+            && get(/databases/$(database)/documents/houses/$(houseId)/members/$(memberId)).data.user_id == request.auth.uid;
+        }
+        allow read, delete: if isMember(houseId);
+        allow create: if isMember(houseId) && validItem()
+          && ownMember(request.resource.data.added_by)
+          && request.resource.data.bought_by == null;
+        allow update: if isMember(houseId) && validItem()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bought_by'])
+          && (request.resource.data.bought_by == null || ownMember(request.resource.data.bought_by));
+      }
+
       // Chat. Members read the messages of their house and write only as
       // themselves: member_id must be the member linked to the signed in
       // user. A sent message can't be changed or deleted.

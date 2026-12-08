@@ -12,6 +12,9 @@ import 'package:ogrenci_evim/ui/core/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:ogrenci_evim/data/repositories/shopping/shopping_repository.dart';
+
+import '../data/repositories/shopping/fake_shopping_repository.dart';
 import '../data/repositories/auth/fake_auth_repository.dart';
 import '../data/repositories/bill/fake_bill_repository.dart';
 import '../data/repositories/chat/fake_chat_repository.dart';
@@ -33,6 +36,7 @@ class TestWorld {
   final houses = FakeHouseRepository();
   final FakeBillRepository bills;
   final FakeChatRepository chat;
+  final shopping = FakeShoppingRepository();
   late final SessionViewModel session;
 
   /// Waits until the session has finished loading after a sign in / out.
@@ -77,6 +81,7 @@ Future<TestWorld> pumpTestApp(
         ChangeNotifierProvider<SessionViewModel>.value(value: world.session),
         Provider<BillRepository>.value(value: world.bills),
         Provider<ChatRepository>.value(value: world.chat),
+        Provider<ShoppingRepository>.value(value: world.shopping),
       ],
       child: Consumer<AppSettingsViewModel>(
         builder: (context, settings, _) => MaterialApp(
