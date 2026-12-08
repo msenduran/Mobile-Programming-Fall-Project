@@ -141,6 +141,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get inviteCodeCopied => 'Davet kodu kopyalandı';
 
   @override
+  String get shoppingTitle => 'Alışveriş listesi';
+
+  @override
+  String get shoppingItemName => 'Ürün adı';
+
+  @override
+  String get shoppingAdd => 'Ürün ekle';
+
+  @override
+  String get shoppingClearBought => 'Alınanları temizle';
+
+  @override
+  String get shoppingEmpty => 'Henüz alışveriş ürünü yok';
+
+  @override
   String get settingsTitle => 'Ayarlar';
 
   @override

@@ -350,6 +350,36 @@ abstract class AppLocalizations {
   /// **'Davet kodu kopyalandı'**
   String get inviteCodeCopied;
 
+  /// No description provided for @shoppingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alışveriş listesi'**
+  String get shoppingTitle;
+
+  /// No description provided for @shoppingItemName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ürün adı'**
+  String get shoppingItemName;
+
+  /// No description provided for @shoppingAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ürün ekle'**
+  String get shoppingAdd;
+
+  /// No description provided for @shoppingClearBought.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alınanları temizle'**
+  String get shoppingClearBought;
+
+  /// No description provided for @shoppingEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz alışveriş ürünü yok'**
+  String get shoppingEmpty;
+
   /// No description provided for @settingsTitle.
   ///
   /// In tr, this message translates to:

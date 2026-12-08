@@ -37,6 +37,11 @@ abstract final class FirestoreDocs {
     String houseId,
   ) => house(db, houseId).collection('messages');
 
+  static CollectionReference<Map<String, dynamic>> shoppingItems(
+    FirebaseFirestore db,
+    String houseId,
+  ) => house(db, houseId).collection('shoppingItems');
+
   static DocumentReference<Map<String, dynamic>> inviteCode(
     FirebaseFirestore db,
     String code,

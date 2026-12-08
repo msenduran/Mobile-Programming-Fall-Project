@@ -140,6 +140,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteCodeCopied => 'Invite code copied';
 
   @override
+  String get shoppingTitle => 'Shopping list';
+
+  @override
+  String get shoppingItemName => 'Item name';
+
+  @override
+  String get shoppingAdd => 'Add item';
+
+  @override
+  String get shoppingClearBought => 'Clear bought items';
+
+  @override
+  String get shoppingEmpty => 'No shopping items yet';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
