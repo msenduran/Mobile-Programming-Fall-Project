@@ -450,6 +450,33 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get choresTitle => 'Ev işleri';
+
+  @override
+  String get choreName => 'Görev adı';
+
+  @override
+  String get choreAdd => 'Görev ekle';
+
+  @override
+  String get choresEmpty => 'Henüz ev işi yok';
+
+  @override
+  String get choreThisWeek => 'Bu hafta';
+
+  @override
+  String get choreDone => 'Yapıldı';
+
+  @override
+  String get choreCompleted => 'Bu hafta tamamlandı';
+
+  @override
+  String get choreNoDuty => 'Görevli yok';
+
+  @override
+  String get choreMemberLeft => 'evden ayrıldı';
+
+  @override
   String get spendingByCategory => 'Kategorilere göre';
 
   @override

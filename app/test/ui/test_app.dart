@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenci_evim/data/repositories/chore/chore_repository.dart';
 import 'package:ogrenci_evim/data/repositories/bill/bill_repository.dart';
 import 'package:ogrenci_evim/data/repositories/chat/chat_repository.dart';
 import 'package:ogrenci_evim/data/services/preferences_service.dart';
@@ -18,6 +19,7 @@ import '../data/repositories/shopping/fake_shopping_repository.dart';
 import '../data/repositories/auth/fake_auth_repository.dart';
 import '../data/repositories/bill/fake_bill_repository.dart';
 import '../data/repositories/chat/fake_chat_repository.dart';
+import '../data/repositories/chore/fake_chore_repository.dart';
 import '../data/repositories/house/fake_house_repository.dart';
 
 /// The fakes behind a test app, so tests can change data and check it.
@@ -34,6 +36,7 @@ class TestWorld {
 
   final FakeAuthRepository auth;
   final houses = FakeHouseRepository();
+  final chores = FakeChoreRepository();
   final FakeBillRepository bills;
   final FakeChatRepository chat;
   final shopping = FakeShoppingRepository();
@@ -79,6 +82,7 @@ Future<TestWorld> pumpTestApp(
           create: (_) => AppSettingsViewModel(PreferencesService()),
         ),
         ChangeNotifierProvider<SessionViewModel>.value(value: world.session),
+        Provider<ChoreRepository>.value(value: world.chores),
         Provider<BillRepository>.value(value: world.bills),
         Provider<ChatRepository>.value(value: world.chat),
         Provider<ShoppingRepository>.value(value: world.shopping),

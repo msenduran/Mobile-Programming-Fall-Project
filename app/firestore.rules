@@ -76,6 +76,53 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      match /chores/{choreId} {
+        function ownsMember(memberId) {
+          return memberId is string
+            && get(/databases/$(database)/documents/houses/$(houseId)/members/$(memberId)).data.user_id == request.auth.uid;
+        }
+        function validChore() {
+          return request.resource.data.keys().hasAll(
+            ['id', 'house_id', 'name', 'member_order', 'start_date', 'last_done_by', 'last_done_at'])
+            && request.resource.data.keys().hasOnly(
+            ['id', 'house_id', 'name', 'member_order', 'start_date', 'last_done_by', 'last_done_at'])
+            && request.resource.data.id == choreId
+            && request.resource.data.house_id == houseId
+            && request.resource.data.name is string
+            && request.resource.data.name.size() > 0
+            && request.resource.data.name.size() <= 120
+            && request.resource.data.member_order is list
+            && request.resource.data.member_order.size() > 0
+            && request.resource.data.member_order.toSet().size() == request.resource.data.member_order.size()
+            && request.resource.data.start_date is int
+            && request.resource.data.start_date >= 345600000
+            && (request.resource.data.start_date - 345600000) % 604800000 == 0;
+        }
+        function weekNumber() {
+          return int((request.time.toMillis() - resource.data.start_date) / 604800000);
+        }
+        function weekStart() {
+          return resource.data.start_date + weekNumber() * 604800000;
+        }
+        allow read: if isMember(houseId);
+        allow create: if isMember(houseId) && validChore()
+          && request.resource.data.start_date <= request.time.toMillis()
+          && request.resource.data.start_date > request.time.toMillis() - 604800000
+          && request.resource.data.last_done_by == null
+          && request.resource.data.last_done_at == null;
+        allow update: if isMember(houseId) && validChore()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last_done_by', 'last_done_at'])
+          && request.time.toMillis() >= resource.data.start_date
+          && request.resource.data.last_done_by == resource.data.member_order[weekNumber() % resource.data.member_order.size()]
+          && ownsMember(request.resource.data.last_done_by)
+          && request.resource.data.last_done_at is int
+          && request.resource.data.last_done_at >= weekStart()
+          && request.resource.data.last_done_at <= request.time.toMillis() + 60000
+          && request.resource.data.last_done_at < weekStart() + 604800000
+          && (resource.data.last_done_at == null || resource.data.last_done_at < weekStart());
+        allow delete: if false;
+      }
+
       match /bills/{billId} {
         allow read, delete: if isMember(houseId);
         allow create: if isMemberAfter(houseId)
