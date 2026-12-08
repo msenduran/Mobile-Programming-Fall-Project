@@ -464,4 +464,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get billPayHint =>
       'Paid the whole bill? Use the top button. Paid only your share? Use the one below.';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageTurkish => 'Türkçe';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
 }

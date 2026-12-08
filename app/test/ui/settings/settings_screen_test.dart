@@ -43,6 +43,49 @@ void main() {
     expect(find.text('Hesabın yok mu? Kayıt ol'), findsOneWidget);
   });
 
+  testWidgets('theme and language selections update the app', (tester) async {
+    await pumpTestApp(tester, setUp: ayseAndMehmet);
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Tema'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.text('Tema'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Koyu'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Dil'),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(find.text('Dil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).locale,
+      const Locale('en'),
+    );
+    expect(find.text('Theme'), findsOneWidget);
+  });
+
   group('leaving the house', () {
     late FakeBillRepository bills;
 

@@ -5,6 +5,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The house and member records themselves stay in SQLite; this service only
 /// remembers which records are currently selected.
 class PreferencesService {
+  static const _themeModeKey = 'themeMode';
+  static const _localeKey = 'locale';
+
+  Future<String?> getThemeMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_themeModeKey);
+  }
+
+  Future<bool> setThemeMode(String mode) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.setString(_themeModeKey, mode);
+  }
+
+  Future<String?> getLocale() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_localeKey);
+  }
+
+  Future<bool> setLocale(String locale) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.setString(_localeKey, locale);
+  }
+
   static const _currentHouseIdKey = 'currentHouseId';
   static const _currentMemberIdKey = 'currentMemberId';
 

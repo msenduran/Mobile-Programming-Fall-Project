@@ -453,4 +453,25 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get billPayHint =>
       'Faturanın tamamını sen ödediysen üstteki, sadece kendi payını ödediysen alttaki butona bas.';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get settingsThemeSystem => 'Sistem';
+
+  @override
+  String get settingsThemeLight => 'Açık';
+
+  @override
+  String get settingsThemeDark => 'Koyu';
+
+  @override
+  String get settingsLanguage => 'Dil';
+
+  @override
+  String get settingsLanguageTurkish => 'Türkçe';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
 }

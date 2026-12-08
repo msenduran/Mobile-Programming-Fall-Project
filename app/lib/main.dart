@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
+import 'data/services/preferences_service.dart';
+import 'ui/core/app_settings_view_model.dart';
 import 'config/dependencies.dart';
 import 'data/services/notification_service.dart';
 import 'firebase_options.dart';
@@ -20,9 +22,15 @@ Future<void> main() async {
   // Android 13+ asks the user once; later calls return without a dialog.
   await notificationService.requestPermission();
 
+  final settings = AppSettingsViewModel(PreferencesService());
+  await settings.load();
+
   runApp(
     MultiProvider(
-      providers: providers(notificationService),
+      providers: [
+        ...providers(notificationService),
+        ChangeNotifierProvider<AppSettingsViewModel>(create: (_) => settings),
+      ],
       child: const OgrenciEvimApp(),
     ),
   );

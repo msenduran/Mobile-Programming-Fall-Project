@@ -12,6 +12,17 @@ void main() {
     service = PreferencesService();
   });
 
+  test('persists theme and locale independently', () async {
+    expect(await service.getThemeMode(), isNull);
+    expect(await service.getLocale(), isNull);
+    expect(await service.setThemeMode('dark'), isTrue);
+    expect(await service.setLocale('en'), isTrue);
+    await service.clearCurrentHouseId();
+    final reopened = PreferencesService();
+    expect(await reopened.getThemeMode(), 'dark');
+    expect(await reopened.getLocale(), 'en');
+  });
+
   test('returns null when no house or member has been selected', () async {
     expect(await service.getCurrentHouseId(), isNull);
     expect(await service.getCurrentMemberId(), isNull);
