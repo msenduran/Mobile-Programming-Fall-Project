@@ -96,7 +96,22 @@ describe('chore rota', () => {
     await assertSucceeds(setDoc(doc(as('ayse'), path), chore()));
     await assertFails(getDoc(doc(as('zeynep'), path)));
     await assertFails(updateDoc(doc(as('zeynep'), path), {last_done_by: 'm1', last_done_at: Date.now()}));
-    await assertFails(updateDoc(doc(as('mehmet'), path), {member_order: ['m2','m1']}));
+    await assertFails(updateDoc(doc(as('mehmet'), path), {name: 'Kitchen'}));
+  });
+  it('members can restart the rota this week after someone joins or leaves', async () => {
+    await assertSucceeds(setDoc(doc(as('ayse'), path), chore()));
+    await assertSucceeds(updateDoc(doc(as('mehmet'), path), {member_order: ['m2', 'm1', 'm3']}));
+    // Not a Monday, or not this week: refused.
+    await assertFails(updateDoc(doc(as('mehmet'), path), {start_date: chore().start_date + 86400000}));
+    await assertFails(updateDoc(doc(as('mehmet'), path), {start_date: chore().start_date - week}));
+    // The same member twice: refused.
+    await assertFails(updateDoc(doc(as('mehmet'), path), {member_order: ['m1', 'm1']}));
+    await assertFails(updateDoc(doc(as('zeynep'), path), {member_order: ['m1']}));
+  });
+  it('members can delete a chore, outsiders cannot', async () => {
+    await assertSucceeds(setDoc(doc(as('ayse'), path), chore()));
+    await assertFails(deleteDoc(doc(as('zeynep'), path)));
+    await assertSucceeds(deleteDoc(doc(as('mehmet'), path)));
   });
 });
 

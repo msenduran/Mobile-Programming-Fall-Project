@@ -22,6 +22,7 @@ import '../data/services/database/local_cache.dart';
 import '../data/services/firestore/house_sync_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/preferences_service.dart';
+import '../ui/core/app_settings_view_model.dart';
 import '../ui/core/session_view_model.dart';
 
 /// Every object the app shares through provider is registered here.
@@ -30,9 +31,12 @@ import '../ui/core/session_view_model.dart';
 /// The app uses the `_firebase` repositories; they keep a copy in SQLite
 /// through the `_sqlite` ones. See docs/architecture.md.
 ///
-/// [notificationService] is created in `main()` because it has to be
-/// initialized before the app starts.
-List<SingleChildWidget> providers(NotificationService notificationService) => [
+/// [notificationService] and [settings] are created in `main()` because they
+/// have to be ready before the app starts.
+List<SingleChildWidget> providers(
+  NotificationService notificationService,
+  AppSettingsViewModel settings,
+) => [
   Provider<AppDatabase>(create: (_) => AppDatabase()),
   Provider<NotificationService>.value(value: notificationService),
   Provider<PreferencesService>(create: (_) => PreferencesService()),
@@ -78,6 +82,8 @@ List<SingleChildWidget> providers(NotificationService notificationService) => [
   Provider<ShoppingRepository>(
     create: (_) => ShoppingRepositoryFirebase(FirebaseFirestore.instance),
   ),
+  // Theme and language, used by MaterialApp.
+  ChangeNotifierProvider<AppSettingsViewModel>.value(value: settings),
   // App state: who is signed in and their house, used by every screen.
   ChangeNotifierProvider<SessionViewModel>(
     create: (context) => SessionViewModel(

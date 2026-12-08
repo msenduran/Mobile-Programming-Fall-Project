@@ -85,7 +85,7 @@ class ShoppingViewModel extends ChangeNotifier {
 
   Future<void> clearBought() => _perform(() async {
     for (final item in _items.where((item) => item.boughtBy != null).toList()) {
-      await _repository.deleteItem(houseId, item.id, onlyIfBought: true);
+      await _repository.deleteItem(houseId, item.id);
     }
   });
 

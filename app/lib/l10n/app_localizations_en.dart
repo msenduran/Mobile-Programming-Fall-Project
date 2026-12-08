@@ -488,6 +488,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get choreMemberLeft => 'left the house';
 
   @override
+  String get choreDeleteTitle => 'Delete this chore?';
+
+  @override
+  String get choreDeleteMessage =>
+      'The chore and its rota are deleted for everyone.';
+
+  @override
   String get spendingByCategory => 'By category';
 
   @override

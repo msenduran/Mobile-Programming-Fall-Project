@@ -78,6 +78,8 @@ class _SettingsView extends StatelessWidget {
               ),
             ),
           const Divider(height: 32),
+          const _AppearanceSettings(),
+          const Divider(height: 32),
           ListTile(
             leading: const Icon(Icons.exit_to_app),
             title: Text(l10n.leaveHouseButton),
@@ -92,8 +94,6 @@ class _SettingsView extends StatelessWidget {
             ),
             onTap: () => _signOut(context),
           ),
-          const Divider(),
-          const _AppearanceSettings(),
         ],
       ),
     );

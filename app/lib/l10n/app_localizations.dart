@@ -938,6 +938,18 @@ abstract class AppLocalizations {
   /// **'evden ayrıldı'**
   String get choreMemberLeft;
 
+  /// No description provided for @choreDeleteTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev işi silinsin mi?'**
+  String get choreDeleteTitle;
+
+  /// No description provided for @choreDeleteMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev işi ve nöbet sırası herkes için silinir.'**
+  String get choreDeleteMessage;
+
   /// No description provided for @spendingByCategory.
   ///
   /// In tr, this message translates to:

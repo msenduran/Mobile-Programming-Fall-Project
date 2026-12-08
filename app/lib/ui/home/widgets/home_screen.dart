@@ -51,14 +51,14 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Navigator.pushNamed(context, Routes.shopping),
           ),
           IconButton(
-            tooltip: l10n.settingsTooltip,
-            icon: const Icon(Icons.settings),
-            onPressed: () => Navigator.pushNamed(context, Routes.settings),
-          ),
-          IconButton(
             tooltip: l10n.choresTitle,
             icon: const Icon(Icons.cleaning_services_outlined),
             onPressed: () => Navigator.pushNamed(context, Routes.chores),
+          ),
+          IconButton(
+            tooltip: l10n.settingsTooltip,
+            icon: const Icon(Icons.settings),
+            onPressed: () => Navigator.pushNamed(context, Routes.settings),
           ),
         ],
       ),

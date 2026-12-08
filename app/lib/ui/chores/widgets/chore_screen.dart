@@ -16,13 +16,17 @@ class ChoreScreen extends StatelessWidget {
     if (!session.hasHouse) return const Scaffold();
     final houseId = session.house!.id;
     final memberId = session.currentMember!.id;
-    return ChangeNotifierProvider(
+    // A proxy provider: update runs after create and again whenever the
+    // session changes, so the rotas follow members joining and leaving.
+    return ChangeNotifierProxyProvider<SessionViewModel, ChoreViewModel>(
       key: ValueKey('$houseId/$memberId'),
       create: (context) => ChoreViewModel(
         context.read<ChoreRepository>(),
         houseId: houseId,
         memberId: memberId,
       ),
+      update: (_, session, model) =>
+          model!..updateMembers([for (final m in session.members) m.id]),
       child: const _ChoreView(),
     );
   }
@@ -60,6 +64,28 @@ class _ChoreView extends StatelessWidget {
     await _run(context, () => model.add(name, members));
   }
 
+  Future<bool> _confirmDelete(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.choreDeleteTitle),
+        content: Text(l10n.choreDeleteMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.deleteButton),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -86,28 +112,52 @@ class _ChoreView extends StatelessWidget {
                 final member = model.onDuty(chore);
                 final done = model.done(chore);
                 final active = session.members.any((m) => m.id == member);
-                return ListTile(
-                  title: Text(chore.name),
-                  subtitle: Text(
-                    member == null
-                        ? l10n.choreNoDuty
-                        : '${l10n.choreThisWeek}: ${session.memberName(member)}'
-                              '${active ? '' : ' (${l10n.choreMemberLeft})'}',
+                return Dismissible(
+                  key: ValueKey(chore.id),
+                  direction: model.isBusy
+                      ? DismissDirection.none
+                      : DismissDirection.endToStart,
+                  background: Container(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.all(16),
+                    child: Icon(
+                      Icons.delete,
+                      color: Theme.of(context).colorScheme.onErrorContainer,
+                    ),
                   ),
-                  trailing: done
-                      ? Tooltip(
-                          message: l10n.choreCompleted,
-                          child: const Icon(Icons.check_circle_outline),
-                        )
-                      : model.canMarkDone(chore)
-                      ? FilledButton(
-                          onPressed: model.isBusy
-                              ? null
-                              : () =>
-                                    _run(context, () => model.markDone(chore)),
-                          child: Text(l10n.choreDone),
-                        )
-                      : null,
+                  confirmDismiss: (_) async {
+                    if (await _confirmDelete(context) && context.mounted) {
+                      await _run(context, () => model.delete(chore));
+                    }
+                    // The stream removes the row, not Dismissible.
+                    return false;
+                  },
+                  child: ListTile(
+                    title: Text(chore.name),
+                    subtitle: Text(
+                      member == null
+                          ? l10n.choreNoDuty
+                          : '${l10n.choreThisWeek}: ${session.memberName(member)}'
+                                '${active ? '' : ' (${l10n.choreMemberLeft})'}',
+                    ),
+                    trailing: done
+                        ? Tooltip(
+                            message: l10n.choreCompleted,
+                            child: const Icon(Icons.check_circle_outline),
+                          )
+                        : model.canMarkDone(chore)
+                        ? FilledButton(
+                            onPressed: model.isBusy
+                                ? null
+                                : () => _run(
+                                    context,
+                                    () => model.markDone(chore),
+                                  ),
+                            child: Text(l10n.choreDone),
+                          )
+                        : null,
+                  ),
                 );
               },
             ),

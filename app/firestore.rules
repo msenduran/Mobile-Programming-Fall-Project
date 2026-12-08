@@ -110,17 +110,28 @@ service cloud.firestore {
           && request.resource.data.start_date > request.time.toMillis() - 604800000
           && request.resource.data.last_done_by == null
           && request.resource.data.last_done_at == null;
+        // Marking the chore as done: only the member on duty, once a week.
+        function isCompletion() {
+          return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last_done_by', 'last_done_at'])
+            && request.time.toMillis() >= resource.data.start_date
+            && request.resource.data.last_done_by == resource.data.member_order[weekNumber() % resource.data.member_order.size()]
+            && ownsMember(request.resource.data.last_done_by)
+            && request.resource.data.last_done_at is int
+            && request.resource.data.last_done_at >= weekStart()
+            && request.resource.data.last_done_at <= request.time.toMillis() + 60000
+            && request.resource.data.last_done_at < weekStart() + 604800000
+            && (resource.data.last_done_at == null || resource.data.last_done_at < weekStart());
+        }
+        // A new rota after someone joined or left the house: a new member
+        // order that starts this week (validChore checks it is a Monday).
+        function isRotaChange() {
+          return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_order', 'start_date'])
+            && request.resource.data.start_date <= request.time.toMillis()
+            && request.resource.data.start_date > request.time.toMillis() - 604800000;
+        }
         allow update: if isMember(houseId) && validChore()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last_done_by', 'last_done_at'])
-          && request.time.toMillis() >= resource.data.start_date
-          && request.resource.data.last_done_by == resource.data.member_order[weekNumber() % resource.data.member_order.size()]
-          && ownsMember(request.resource.data.last_done_by)
-          && request.resource.data.last_done_at is int
-          && request.resource.data.last_done_at >= weekStart()
-          && request.resource.data.last_done_at <= request.time.toMillis() + 60000
-          && request.resource.data.last_done_at < weekStart() + 604800000
-          && (resource.data.last_done_at == null || resource.data.last_done_at < weekStart());
-        allow delete: if false;
+          && (isCompletion() || isRotaChange());
+        allow delete: if isMember(houseId);
       }
 
       match /bills/{billId} {

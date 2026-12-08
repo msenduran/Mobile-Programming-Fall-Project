@@ -477,6 +477,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get choreMemberLeft => 'evden ayrıldı';
 
   @override
+  String get choreDeleteTitle => 'Ev işi silinsin mi?';
+
+  @override
+  String get choreDeleteMessage =>
+      'Ev işi ve nöbet sırası herkes için silinir.';
+
+  @override
   String get spendingByCategory => 'Kategorilere göre';
 
   @override
