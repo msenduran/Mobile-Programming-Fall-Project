@@ -13,6 +13,10 @@ import {
 import {
   arrayRemove,
   arrayUnion,
+  collection,
+  onSnapshot,
+  orderBy,
+  query,
   deleteDoc,
   doc,
   getDoc,
@@ -214,6 +218,48 @@ describe('shopping items', () => {
     await assertSucceeds(updateDoc(doc(as('mehmet'), path), {bought_by: 'm2'}));
     await assertSucceeds(deleteDoc(doc(as('ayse'), path)));
   });
+  it('another signed-in member sees live list changes without reloading', async () => {
+    const observer = query(collection(as('mehmet'), 'houses/h1/shoppingItems'),
+      orderBy('created_at'));
+    let notify;
+    let state;
+    let error;
+    const unsubscribe = onSnapshot(observer, (snapshot) => {
+      state = snapshot.docs.map((d) => d.data());
+      notify?.();
+    }, (cause) => {
+      error = cause;
+      notify?.();
+    });
+    async function waitFor(predicate) {
+      if (error) throw error;
+      if (state && predicate(state)) return;
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Live shopping update timed out')), 3000);
+        notify = () => {
+          if (error || (state && predicate(state))) {
+            clearTimeout(timer);
+            notify = undefined;
+            if (error) reject(error);
+            else resolve();
+          }
+        };
+        notify();
+      });
+    }
+    try {
+      await waitFor((items) => items.length === 0);
+      await assertSucceeds(setDoc(doc(as('ayse'), path), item));
+      await waitFor((items) => items.some((i) => i.id === 'i1' && i.name === 'Milk'));
+      await assertSucceeds(updateDoc(doc(as('ayse'), path), {bought_by: 'm1'}));
+      await waitFor((items) => items.some((i) => i.id === 'i1' && i.bought_by === 'm1'));
+      await assertSucceeds(deleteDoc(doc(as('ayse'), path)));
+      await waitFor((items) => items.length === 0);
+    } finally {
+      unsubscribe();
+    }
+  });
+
   it('outsiders and impersonation are denied', async () => {
     await assertSucceeds(setDoc(doc(as('ayse'), path), item));
     await assertFails(getDoc(doc(as('zeynep'), path)));
