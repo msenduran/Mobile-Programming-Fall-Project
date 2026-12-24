@@ -39,6 +39,10 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // R8 removes a shared_preferences method that is only called from
+            // Dart (over JNI), and the release app then hangs at startup.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
