@@ -14,17 +14,16 @@ flutter.dev, so everything here can be traced back to the course material.
 |---|---|---|---|
 | UI | Flutter, Material widgets | 1–3 | |
 | Navigation | `Navigator`, named routes | 4 | No `go_router`; the course teaches `Navigator`. |
-| Images | `cached_network_image` | 4 | Only when we show images from the internet. |
 | Localization | `flutter_localizations` + `intl` | 4 | Turkish and English. |
 | State management | `provider` + `ChangeNotifier` | 5 | The "Simple app state management" approach on flutter.dev. |
 | Local database | `sqflite` | 5 | `floor` (ORM) was also suggested in class but hasn't been updated in 2 years. We may try it later in a separate branch. |
 | IDs | `uuid` | – | Row ids that stay unique when we move to Firebase. |
 | Tests | `flutter_test`, `sqflite_common_ffi` | – | `sqflite_common_ffi` runs the real SQLite tables on the computer in database tests. |
 | Settings | `shared_preferences` | 5 | Current user, language and other small values. |
-| Networking | `http`, hand-written `fromJson` / `toJson` | 5 | No code generation, so every line can be explained. |
+| Data conversion | hand-written `fromMap` / `toMap` | 5 | No code generation, so every line can be explained. |
 | Reminders | `flutter_local_notifications` + `timezone` | – | The most used local notification package; it can schedule a notification for a date even when the app is closed. `timezone` gives the 10:00 Istanbul time. We use 22.x because 23.0 had just come out. Inexact scheduling, so no "alarms & reminders" permission is needed. |
 | Charts | `fl_chart` | – | Bar chart on the monthly spending screen. The most used chart package for Flutter; charts are plain widgets, no web view. |
-| Remote backend | Firebase (Auth, Firestore) | 7 | Phase 2, for sync and chat. |
+| Remote backend | Firebase (Auth, Firestore) | 7 | Sign in, sync between phones, chat, shopping list and chores. |
 
 **Not used on purpose:** `go_router`, `freezed`, `json_serializable`, BLoC, Riverpod. They are good
 tools, but they are outside the course and make the code harder to explain in the presentation.
@@ -41,10 +40,10 @@ ViewModel (ChangeNotifier)
 Repository (abstract class)
    │  implemented by
    ▼
-Repository implementation (_sqlite now, _firebase later)
+Repository implementation (_firebase, which keeps a copy through _sqlite)
    │  uses
    ▼
-Service (sqflite database, notifications, shared_preferences, http)
+Service (sqflite database, Firestore sync, notifications, shared_preferences)
 ```
 
 Each layer only talks to the one directly below it:
@@ -91,7 +90,7 @@ app/
 │   │   ├── bills/                # bill list, bill form
 │   │   ├── balances/             # who owes whom
 │   │   ├── chat/
-│   │   └── settings/             # switch user (phase 1), language
+│   │   └── settings/             # house, theme, language, leave house
 │   ├── routing/
 │   │   └── routes.dart           # route names and the route table
 │   ├── l10n/                     # app_tr.arb, app_en.arb
@@ -129,8 +128,9 @@ class BillRepositorySqlite implements BillRepository {
 Provider<BillRepository>(create: (_) => BillRepositorySqlite(database)),
 ```
 
-In phase 2 we add `BillRepositoryFirebase` next to it and change this one line. Screens and
-ViewModels stay the same.
+That was phase 1. In phase 2 we added `BillRepositoryFirebase` next to it and changed the registration
+there. It writes to SQLite and Firestore, and `HouseSyncService` saves changes from other phones into
+SQLite.
 
 ## Database design rules
 
@@ -146,7 +146,7 @@ These rules are there so the move to Firebase in phase 2 is an addition, not a r
 - **Schema changes bump the database version** in `app_database.dart` and add a migration step in
   `onUpgrade`. Never edit an existing `CREATE TABLE` in a way that breaks installed apps.
 
-Tables (database version 1, defined in `app_database.dart`):
+Tables (database version 4, defined in `app_database.dart`):
 
 | Table | Main columns | Model |
 |---|---|---|
@@ -155,7 +155,8 @@ Tables (database version 1, defined in `app_database.dart`):
 | `bills` | `id`, `house_id`, `title`, `category`, `amount_kurus`, `due_date`, `paid_by` (null = not paid yet), `created_by`, `created_at`, `repeat_day` (null = not a monthly bill) | `Bill` |
 | `bill_shares` | `bill_id` + `member_id` (primary key), `amount_kurus`, `paid_at` (null = still owes) | `BillShare` |
 
-Chat messages are not in SQLite. They are only in Firestore, at
+The shopping list (`houses/{houseId}/shoppingItems`) and chores (`houses/{houseId}/chores`) are only in
+Firestore. Chat messages are not in SQLite either. They are at
 `houses/{houseId}/messages/{id}` with the fields `id`, `house_id`, `member_id`, `text`, `sent_at`
 (model `Message`). Firestore keeps its own copy on the phone, so the last messages are shown
 offline too.
