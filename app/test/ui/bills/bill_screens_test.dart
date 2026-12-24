@@ -10,7 +10,11 @@ void main() {
 
   late FakeBillRepository bills;
 
-  setUp(() => bills = FakeBillRepository());
+  // A fixed "today" before the test bills' due date (10 December 2026), so
+  // the results don't depend on the day the tests run.
+  setUp(
+    () => bills = FakeBillRepository()..clock = () => DateTime(2026, 12, 1, 9),
+  );
 
   /// Scrolls the add bill form down to its save button. The list only
   /// builds what is on screen, so the button may not exist before this.
