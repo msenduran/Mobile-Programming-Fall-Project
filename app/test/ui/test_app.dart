@@ -1,15 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogrenci_evim/app.dart';
 import 'package:ogrenci_evim/data/repositories/chore/chore_repository.dart';
 import 'package:ogrenci_evim/data/repositories/bill/bill_repository.dart';
 import 'package:ogrenci_evim/data/repositories/chat/chat_repository.dart';
 import 'package:ogrenci_evim/data/services/preferences_service.dart';
-import 'package:ogrenci_evim/l10n/app_localizations.dart';
-import 'package:ogrenci_evim/routing/routes.dart';
 import 'package:ogrenci_evim/ui/core/session_view_model.dart';
 import 'package:ogrenci_evim/ui/core/app_settings_view_model.dart';
-import 'package:ogrenci_evim/ui/core/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -87,22 +83,7 @@ Future<TestWorld> pumpTestApp(
         Provider<ChatRepository>.value(value: world.chat),
         Provider<ShoppingRepository>.value(value: world.shopping),
       ],
-      child: Consumer<AppSettingsViewModel>(
-        builder: (context, settings, _) => MaterialApp(
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: settings.themeMode,
-          locale: settings.locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          routes: Routes.table,
-        ),
-      ),
+      child: const OgrenciEvimApp(),
     ),
   );
   await world.settle(tester);
